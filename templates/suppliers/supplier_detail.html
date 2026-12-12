@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ supplier.business_name }} — Supplier Profile{% endblock %}
+
+{% block content %}
+<div class="dpe-card p-4 mb-4">
+  <div class="row g-4 align-items-center">
+    <div class="col-md-8">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        {% if supplier.logo %}
+          <img src="{{ supplier.logo.url }}" alt="{{ supplier.business_name }}" style="width:76px;height:76px;object-fit:cover;" class="rounded border">
+        {% else %}
+          <div style="width:76px;height:76px;" class="rounded border bg-light d-flex align-items-center justify-content-center fw-bold fs-4 text-navy">
+            {{ supplier.business_name|slice:":2"|upper }}
+          </div>
+        {% endif %}
+        <div>
+          <h2 class="fw-bold text-navy mb-1">
+            {{ supplier.business_name }}
+            {% if supplier.is_verified %}
+              <span class="badge bg-success fs-6 align-middle ms-1"><i class="bi bi-patch-check-fill me-1"></i>Verified Supplier</span>
+            {% else %}
+              <span class="badge bg-secondary fs-6 align-middle ms-1">{{ supplier.get_verification_status_display }}</span>
+            {% endif %}
+          </h2>
+          <div class="text-muted small">
+            <span class="me-3"><i class="bi bi-geo-alt me-1"></i>{{ supplier.location }}</span>
+            <span><i class="bi bi-calendar3 me-1"></i>Member since {{ supplier.created_at|date:"M Y" }}</span>
+          </div>
+        </div>
+      </div>
+      <p class="text-secondary mb-0">{{ supplier.description|default:"No company description provided." }}</p>
+    </div>
+
+    <div class="col-md-4">
+      <div class="bg-light rounded p-3 border small">
+        <h6 class="fw-bold text-navy mb-2">Contact &amp; Registration</h6>
+        <div class="mb-1"><strong>Contact Person:</strong> {{ supplier.contact_person }}</div>
+        <div class="mb-1"><strong>Email:</strong> {{ supplier.email }}</div>
+        <div class="mb-1"><strong>Phone:</strong> {{ supplier.phone_number }}</div>
+        <div class="mb-1"><strong>Address:</strong> {{ supplier.address }}</div>
+        {% if supplier.registration_number %}
+          <div class="mb-0"><strong>Reg. No:</strong> {{ supplier.registration_number }}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="fw-bold text-navy mb-0">Products &amp; Services ({{ total_products }})</h4>
+</div>
+
+{% if page_obj.object_list %}
+  <div class="row g-3">
+    {% for product in page_obj %}
+      <div class="col-sm-6 col-lg-4">
+        {% include 'includes/product_card.html' with product=product %}
+      </div>
+    {% endfor %}
+  </div>
+  {% include 'includes/pagination.html' %}
+{% else %}
+  <div class="dpe-card p-5 text-center text-muted">
+    This supplier has no approved active product listings yet.
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends 'dashboard/dashboard_base.html' %}
+
+{% block title %}Prepare Quotation for {{ rfq.reference_number }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="dpe-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h4 class="fw-bold text-navy mb-0">Prepare Official Quotation</h4>
+      <small class="text-muted">Responding to RFQ <strong>{{ rfq.reference_number }}</strong> from {{ rfq.bidder.full_name }}</small>
+    </div>
+    <a href="{{ rfq.get_absolute_url }}" class="btn btn-outline-secondary btn-sm">Back to RFQ</a>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" id="quotation-form" class="js-loading-form">
+    {% csrf_token %}
+    {{ formset.management_form }}
+
+    {% if form.errors or formset.errors %}
+      <div class="alert alert-danger small">Please review the highlighted fields below.</div>
+    {% endif %}
+
+    <h6 class="fw-bold text-navy mb-2">Line Item Pricing</h6>
+    <div class="table-responsive mb-4">
+      <table class="table table-bordered align-middle small mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Product</th>
+            <th style="width:110px;">Unit</th>
+            <th style="width:100px;">Qty</th>
+            <th style="width:140px;">Unit Price</th>
+            <th>Notes</th>
+            <th class="text-end" style="width:140px;">Line Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item_form in formset %}
+            <tr class="quote-item-row">
+              <td>
+                {{ item_form.id }}
+                {{ item_form.product }}
+                {{ item_form.product_name }}
+              </td>
+              <td>{{ item_form.unit_of_measurement }}</td>
+              <td>{{ item_form.quantity }}</td>
+              <td>{{ item_form.unit_price }}</td>
+              <td>{{ item_form.notes }}</td>
+              <td class="text-end fw-bold text-navy line-total-display">0.00</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <label for="{{ form.currency.id_for_label }}" class="form-label fw-semibold small">{{ form.currency.label }}</label>
+        {{ form.currency }}
+      </div>
+      <div class="col-md-4">
+        <label for="{{ form.delivery_cost.id_for_label }}" class="form-label fw-semibold small">{{ form.delivery_cost.label }}</label>
+        {{ form.delivery_cost }}
+      </div>
+      <div class="col-md-4">
+        <label for="{{ form.tax_amount.id_for_label }}" class="form-label fw-semibold small">{{ form.tax_amount.label }}</label>
+        {{ form.tax_amount }}
+      </div>
+      <div class="col-md-4">
+        <label for="{{ form.validity_days.id_for_label }}" class="form-label fw-semibold small">{{ form.validity_days.label }}</label>
+        {{ form.validity_days }}
+      </div>
+      <div class="col-md-8">
+        <label for="{{ form.delivery_estimate.id_for_label }}" class="form-label fw-semibold small">{{ form.delivery_estimate.label }} <span class="text-danger">*</span></label>
+        {{ form.delivery_estimate }}
+        {% for error in form.delivery_estimate.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="col-12">
+        <label for="{{ form.terms_and_conditions.id_for_label }}" class="form-label fw-semibold small">{{ form.terms_and_conditions.label }}</label>
+        {{ form.terms_and_conditions }}
+      </div>
+      <div class="col-12">
+        <label for="{{ form.attachment.id_for_label }}" class="form-label fw-semibold small">{{ form.attachment.label }} (Optional)</label>
+        {{ form.attachment }}
+      </div>
+    </div>
+
+    <div class="p-3 bg-light rounded border d-flex flex-wrap justify-content-between align-items-center mb-4">
+      <div>
+        <div class="small text-muted">Items Subtotal: <strong id="quote-subtotal-display">0.00</strong></div>
+        <div class="fs-5 fw-bold text-navy">Estimated Total Amount: <span id="quote-total-display">0.00</span></div>
+      </div>
+      <button type="submit" class="btn btn-success px-4">
+        <i class="bi bi-check2-circle me-1"></i>Submit Official Quotation
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

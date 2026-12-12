@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Supplier Directory — Digital Procurement Ecosystem{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h2 class="fw-bold text-navy mb-1">Supplier Directory</h2>
+    <p class="text-muted mb-0">Connect with verified producers, distributors, wholesalers, and service providers.</p>
+  </div>
+  <a href="{% url 'accounts:register_supplier' %}" class="btn btn-success btn-sm">
+    <i class="bi bi-building-add me-1"></i>List Your Business
+  </a>
+</div>
+
+<form method="get" class="dpe-card p-3 mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label small fw-semibold">Search Suppliers</label>
+      <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Business name, location, or specialty...">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold">Location</label>
+      <select name="location" class="form-select">
+        <option value="">All Locations</option>
+        {% for loc in locations %}
+          <option value="{{ loc }}" {% if selected_location == loc %}selected{% endif %}>{{ loc }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <div class="form-check mt-md-4">
+        <input class="form-check-input" type="checkbox" name="verified" value="1" id="verifiedOnly" {% if verified_only == '1' %}checked{% endif %}>
+        <label class="form-check-label small" for="verifiedOnly">Verified Only</label>
+      </div>
+    </div>
+    <div class="col-md-2 d-grid">
+      <button type="submit" class="btn btn-navy">Filter</button>
+    </div>
+  </div>
+</form>
+
+{% if page_obj.object_list %}
+  <div class="row g-3">
+    {% for supplier in page_obj %}
+      <div class="col-md-6 col-lg-4">
+        <div class="dpe-card dpe-card-hover p-4 h-100 d-flex flex-column">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            {% if supplier.logo %}
+              <img src="{{ supplier.logo.url }}" alt="{{ supplier.business_name }}" class="supplier-logo-thumb">
+            {% else %}
+              <div class="supplier-logo-thumb d-flex align-items-center justify-content-center bg-light text-navy fw-bold">
+                {{ supplier.business_name|slice:":2"|upper }}
+              </div>
+            {% endif %}
+            <div>
+              <h6 class="fw-bold text-navy mb-1">
+                <a href="{{ supplier.get_absolute_url }}" class="text-decoration-none text-navy">{{ supplier.business_name }}</a>
+              </h6>
+              <div class="d-flex flex-wrap gap-1 align-items-center">
+                {% if supplier.is_verified %}
+                  <span class="badge bg-green-soft"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>
+                {% else %}
+                  <span class="badge bg-light text-muted border">Pending Verification</span>
+                {% endif %}
+                <small class="text-muted"><i class="bi bi-geo-alt me-1"></i>{{ supplier.location }}</small>
+              </div>
+            </div>
+          </div>
+          <p class="small text-secondary flex-grow-1 mb-3">{{ supplier.description|truncatewords:22 }}</p>
+          <div class="border-top pt-3 d-flex justify-content-between align-items-center">
+            <small class="text-muted">{{ supplier.product_count }} active product{{ supplier.product_count|pluralize }}</small>
+            <a href="{{ supplier.get_absolute_url }}" class="btn btn-outline-navy btn-sm">View Profile</a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  {% include 'includes/pagination.html' %}
+{% else %}
+  <div class="dpe-card p-5 text-center text-muted">
+    <i class="bi bi-buildings fs-1 d-block mb-2"></i>
+    No suppliers match your search criteria.
+  </div>
+{% endif %}
+{% endblock %}

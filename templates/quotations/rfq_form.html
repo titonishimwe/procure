@@ -1,0 +1,87 @@
+{% extends 'dashboard/dashboard_base.html' %}
+
+{% block title %}Request for Quotation (RFQ) — Digital Procurement Ecosystem{% endblock %}
+
+{% block dashboard_content %}
+<div class="dpe-card p-4">
+  <div class="mb-4">
+    <h4 class="fw-bold text-navy mb-1">Request for Quotation (RFQ)</h4>
+    <p class="text-muted small mb-0">
+      Select one or multiple suppliers offering the product(s) you need. Each selected supplier will receive a dedicated RFQ.
+    </p>
+  </div>
+
+  <form method="post" class="js-loading-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger small">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="mb-4">
+      <label class="form-label fw-semibold small">{{ form.products.label }} <span class="text-danger">*</span></label>
+      <div class="border rounded p-3 bg-light" style="max-height:280px;overflow-y:auto;">
+        {% if candidate_products %}
+          <div class="row g-2">
+            {% for prod in candidate_products %}
+              <div class="col-md-6">
+                <label class="dpe-card p-2 d-flex align-items-start gap-2 h-100" style="cursor:pointer;">
+                  <input class="form-check-input mt-1 flex-shrink-0" type="checkbox" name="products" value="{{ prod.id }}"
+                    {% if prod.id in preselected_ids or prod.id|stringformat:"s" in form.products.value %}checked{% endif %}>
+                  <div class="small">
+                    <div class="fw-bold text-navy">{{ prod.name }}</div>
+                    <div class="text-muted">{{ prod.supplier.business_name }} ({{ prod.supplier.location }})</div>
+                    <div class="text-success fw-semibold">{{ prod.currency }} {{ prod.price|floatformat:2 }} / {{ prod.unit_of_measurement }}</div>
+                  </div>
+                </label>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted small mb-0">No approved products are currently available to request quotations for.</p>
+        {% endif %}
+      </div>
+      {% for error in form.products.errors %}
+        <div class="text-danger small mt-1">{{ error }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label for="{{ form.quantity.id_for_label }}" class="form-label fw-semibold small">{{ form.quantity.label }} <span class="text-danger">*</span></label>
+        {{ form.quantity }}
+        {% for error in form.quantity.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="col-md-4">
+        <label for="{{ form.unit_of_measurement.id_for_label }}" class="form-label fw-semibold small">{{ form.unit_of_measurement.label }}</label>
+        {{ form.unit_of_measurement }}
+        {% for error in form.unit_of_measurement.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="col-md-4">
+        <label for="{{ form.required_delivery_date.id_for_label }}" class="form-label fw-semibold small">{{ form.required_delivery_date.label }} <span class="text-danger">*</span></label>
+        {{ form.required_delivery_date }}
+        {% for error in form.required_delivery_date.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="col-12">
+        <label for="{{ form.delivery_location.id_for_label }}" class="form-label fw-semibold small">{{ form.delivery_location.label }} <span class="text-danger">*</span></label>
+        {{ form.delivery_location }}
+        {% for error in form.delivery_location.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="col-md-6">
+        <label for="{{ form.additional_specifications.id_for_label }}" class="form-label fw-semibold small">{{ form.additional_specifications.label }}</label>
+        {{ form.additional_specifications }}
+      </div>
+      <div class="col-md-6">
+        <label for="{{ form.additional_instructions.id_for_label }}" class="form-label fw-semibold small">{{ form.additional_instructions.label }}</label>
+        {{ form.additional_instructions }}
+      </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+      <button type="submit" class="btn btn-success px-4">
+        <i class="bi bi-send me-2"></i>Submit Quotation Request
+      </button>
+      <a href="{% url 'products:list' %}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

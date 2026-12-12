@@ -1,0 +1,90 @@
+{% extends 'dashboard/dashboard_base.html' %}
+
+{% block title %}Supplier Management — Admin{% endblock %}
+
+{% block dashboard_content %}
+<div class="dpe-card p-4">
+  <h4 class="fw-bold text-navy mb-3">Supplier Management</h4>
+
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-md-5">
+      <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Business name, location, email...">
+    </div>
+    <div class="col-md-4">
+      <select name="status" class="form-select form-select-sm">
+        <option value="">All Statuses</option>
+        {% for code, label in status_choices %}
+          <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-grid">
+      <button type="submit" class="btn btn-navy btn-sm">Filter</button>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle small mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Business</th>
+          <th>Location</th>
+          <th>Products</th>
+          <th>Status</th>
+          <th>Featured</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sup in page_obj %}
+          <tr>
+            <td>
+              <a href="{{ sup.get_absolute_url }}" class="fw-semibold text-navy text-decoration-none">{{ sup.business_name }}</a>
+              <div class="text-muted">{{ sup.email }}</div>
+            </td>
+            <td>{{ sup.location }}</td>
+            <td>{{ sup.product_count }}</td>
+            <td>
+              <span class="badge {% if sup.verification_status == 'VERIFIED' %}bg-success{% elif sup.verification_status == 'PENDING' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                {{ sup.get_verification_status_display }}
+              </span>
+            </td>
+            <td>{% if sup.is_featured %}<span class="badge bg-primary">Featured</span>{% else %}-{% endif %}</td>
+            <td class="text-end">
+              <div class="d-flex justify-content-end gap-1 flex-wrap">
+                {% if sup.verification_status != 'VERIFIED' %}
+                  <form method="post" action="{% url 'dashboard:admin_supplier_action' sup.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="verify">
+                    <button type="submit" class="btn btn-success btn-sm">Verify</button>
+                  </form>
+                {% endif %}
+                {% if sup.verification_status != 'SUSPENDED' %}
+                  <form method="post" action="{% url 'dashboard:admin_supplier_action' sup.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="suspend">
+                    <button type="submit" class="btn btn-outline-warning btn-sm">Suspend</button>
+                  </form>
+                {% endif %}
+                {% if sup.verification_status != 'DEACTIVATED' %}
+                  <form method="post" action="{% url 'dashboard:admin_supplier_action' sup.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="deactivate">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Deactivate</button>
+                  </form>
+                {% endif %}
+                <form method="post" action="{% url 'dashboard:admin_supplier_action' sup.pk %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="toggle_featured">
+                  <button type="submit" class="btn btn-outline-navy btn-sm">Feature</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include 'includes/pagination.html' %}
+</div>
+{% endblock %}

@@ -1,0 +1,148 @@
+{% extends 'dashboard/dashboard_base.html' %}
+
+{% block title %}RFQ {{ rfq.reference_number }} — Digital Procurement Ecosystem{% endblock %}
+
+{% block dashboard_content %}
+<div class="dpe-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+    <div>
+      <span class="badge bg-navy mb-1">Request for Quotation</span>
+      <h4 class="fw-bold text-navy mb-1">{{ rfq.reference_number }}</h4>
+      <div class="small text-muted">
+        Submitted {{ rfq.submitted_at|date:"M d, Y H:i" }}
+        {% if rfq.batch_reference %} &bull; Batch: <strong>{{ rfq.batch_reference }}</strong>{% endif %}
+      </div>
+    </div>
+    <div class="text-end">
+      <span class="badge {% if rfq.status == 'ACCEPTED' %}bg-success{% elif rfq.status == 'QUOTED' %}bg-primary{% elif rfq.status == 'DECLINED' or rfq.status == 'CANCELLED' %}bg-danger{% else %}bg-warning text-dark{% endif %} px-3 py-2">
+        {{ rfq.get_status_display }}
+      </span>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <div class="p-3 bg-light rounded border h-100 small">
+        <h6 class="fw-bold text-navy mb-2">Bidder Information</h6>
+        <div><strong>Name:</strong> {{ rfq.bidder.full_name }}</div>
+        {% if rfq.bidder.bidder_profile.organization_name %}
+          <div><strong>Organization:</strong> {{ rfq.bidder.bidder_profile.organization_name }}</div>
+        {% endif %}
+        <div><strong>Email:</strong> {{ rfq.bidder.email }}</div>
+        <div><strong>Delivery Location:</strong> {{ rfq.delivery_location }}</div>
+        <div><strong>Required Delivery Date:</strong> {{ rfq.required_delivery_date|date:"M d, Y" }}</div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="p-3 bg-light rounded border h-100 small">
+        <h6 class="fw-bold text-navy mb-2">Supplier Information</h6>
+        <div><strong>Business:</strong> <a href="{{ rfq.supplier.get_absolute_url }}">{{ rfq.supplier.business_name }}</a></div>
+        <div><strong>Contact:</strong> {{ rfq.supplier.contact_person }}</div>
+        <div><strong>Email:</strong> {{ rfq.supplier.email }}</div>
+        <div><strong>Phone:</strong> {{ rfq.supplier.phone_number }}</div>
+        <div><strong>Location:</strong> {{ rfq.supplier.location }}</div>
+      </div>
+    </div>
+  </div>
+
+  <h6 class="fw-bold text-navy mb-2">Requested Items</h6>
+  <div class="table-responsive mb-3">
+    <table class="table table-bordered align-middle small mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Product</th>
+          <th>Quantity</th>
+          <th>Unit</th>
+          <th>Additional Specifications</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in rfq.items.all %}
+          <tr>
+            <td>
+              <a href="{{ item.product.get_absolute_url }}" class="fw-semibold text-navy text-decoration-none">{{ item.product.name }}</a>
+            </td>
+            <td class="fw-bold">{{ item.quantity }}</td>
+            <td>{{ item.unit_of_measurement }}</td>
+            <td>{{ item.additional_specifications|default:"-" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if rfq.additional_instructions %}
+    <div class="p-3 bg-light rounded border small mb-4">
+      <strong>Additional Instructions:</strong><br>
+      {{ rfq.additional_instructions|linebreaksbr }}
+    </div>
+  {% endif %}
+
+  <!-- Actions -->
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'quotations:rfq_pdf' rfq.reference_number %}" class="btn btn-outline-success">
+      <i class="bi bi-file-earmark-pdf me-1"></i>Download RFQ PDF
+    </a>
+    {% if is_supplier_owner and rfq.status in 'PENDING,VIEWED,QUOTED' %}
+      <a href="{% url 'quotations:quotation_create' rfq.reference_number %}" class="btn btn-success">
+        <i class="bi bi-receipt me-1"></i>Prepare &amp; Submit Quotation
+      </a>
+    {% endif %}
+    {% if is_supplier_owner and rfq.status in 'PENDING,VIEWED' %}
+      <form method="post" action="{% url 'quotations:rfq_decline' rfq.reference_number %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger">Decline RFQ</button>
+      </form>
+    {% endif %}
+    {% if is_bidder_owner and rfq.status in 'PENDING,VIEWED' %}
+      <form method="post" action="{% url 'quotations:rfq_cancel' rfq.reference_number %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger">Cancel RFQ</button>
+      </form>
+    {% endif %}
+    {% if is_bidder_owner and rfq.batch_reference %}
+      <a href="{% url 'quotations:bidder_quotation_compare' %}?batch={{ rfq.batch_reference }}" class="btn btn-outline-navy">
+        <i class="bi bi-columns-gap me-1"></i>Compare Batch Quotations
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Submitted Quotations for this RFQ -->
+<div class="dpe-card p-4">
+  <h5 class="fw-bold text-navy mb-3">Quotations for this RFQ</h5>
+  {% if rfq.quotations.all %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle small mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Quotation Ref</th>
+            <th>Issued Date</th>
+            <th>Total Amount</th>
+            <th>Delivery Estimate</th>
+            <th>Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for q in rfq.quotations.all %}
+            <tr>
+              <td class="fw-bold text-navy">{{ q.reference_number }}</td>
+              <td>{{ q.issued_at|date:"M d, Y" }}</td>
+              <td class="fw-bold">{{ q.currency }} {{ q.total_amount|floatformat:2 }}</td>
+              <td>{{ q.delivery_estimate }}</td>
+              <td><span class="badge bg-secondary">{{ q.get_status_display }}</span></td>
+              <td class="text-end">
+                <a href="{{ q.get_absolute_url }}" class="btn btn-outline-navy btn-sm">View Quotation</a>
+                <a href="{% url 'quotations:quotation_pdf' q.reference_number %}" class="btn btn-outline-success btn-sm"><i class="bi bi-file-pdf"></i></a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted small mb-0">No quotation has been submitted for this RFQ yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

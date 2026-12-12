@@ -1,0 +1,100 @@
+{% extends 'dashboard/dashboard_base.html' %}
+
+{% block title %}Preview Quote Request Before Sending — Digital Procurement Ecosystem{% endblock %}
+
+{% block dashboard_content %}
+<div class="dpe-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+    <div>
+      <span class="badge bg-warning text-dark mb-1">Draft Preview &mdash; Not Yet Sent</span>
+      <h4 class="fw-bold text-navy mb-1">Preview Quote Request Before Sending</h4>
+      <p class="text-muted small mb-0">
+        Inspect your itemized quote request and PDF preview below before dispatching to {{ supplier_groups|length }} supplier{{ supplier_groups|length|pluralize }}.
+      </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'quotations:quote_basket_preview_pdf' %}" target="_blank" class="btn btn-outline-navy btn-sm">
+        <i class="bi bi-file-earmark-pdf me-1"></i>Open Preview PDF
+      </a>
+      <a href="{% url 'quotations:quote_basket_preview_pdf' %}?download=1" class="btn btn-outline-success btn-sm">
+        <i class="bi bi-download me-1"></i>Download Preview PDF
+      </a>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4 small">
+    <div class="col-md-6">
+      <div class="p-3 bg-light rounded border h-100">
+        <h6 class="fw-bold text-navy mb-2">Requested By</h6>
+        <div><strong>Name:</strong> {{ user.full_name }}</div>
+        {% if user.bidder_profile.organization_name %}
+          <div><strong>Organization:</strong> {{ user.bidder_profile.organization_name }}</div>
+        {% endif %}
+        <div><strong>Email:</strong> {{ user.email }}</div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="p-3 bg-light rounded border h-100">
+        <h6 class="fw-bold text-navy mb-2">Delivery Details</h6>
+        <div><strong>Location:</strong> {{ draft.delivery_location }}</div>
+        <div><strong>Required Delivery Date:</strong> {{ draft.required_delivery_date }}</div>
+        <div><strong>Instructions:</strong> {{ draft.additional_instructions|default:"None" }}</div>
+      </div>
+    </div>
+  </div>
+
+  {% for group in supplier_groups %}
+    <div class="border rounded p-3 mb-3">
+      <h6 class="fw-bold text-navy mb-2">
+        <i class="bi bi-building me-1 text-success"></i>Supplier: {{ group.supplier.business_name }} ({{ group.supplier.location }})
+      </h6>
+      <div class="table-responsive">
+        <table class="table table-bordered table-sm align-middle small mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Product</th>
+              <th class="text-end">Qty</th>
+              <th>Unit</th>
+              <th class="text-end">Listed Unit Price</th>
+              <th class="text-end">Est. Listed Subtotal</th>
+              <th>Specifications</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in group.items %}
+              <tr>
+                <td class="fw-semibold text-navy">{{ row.product.name }}</td>
+                <td class="text-end">{{ row.quantity }}</td>
+                <td>{{ row.unit_of_measurement }}</td>
+                <td class="text-end">{{ row.product.currency }} {{ row.product.price|floatformat:2 }}</td>
+                <td class="text-end fw-bold">{{ row.product.currency }} {{ row.estimated_subtotal|floatformat:2 }}</td>
+                <td>{{ row.additional_specifications|default:"-" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endfor %}
+
+  <!-- Embedded PDF Document Preview -->
+  <div class="mt-4 mb-4">
+    <h6 class="fw-bold text-navy mb-2"><i class="bi bi-file-earmark-pdf text-danger me-1"></i>PDF Document Preview</h6>
+    <div class="border rounded overflow-hidden bg-light" style="height:460px;">
+      <iframe src="{% url 'quotations:quote_basket_preview_pdf' %}" title="Quote Request PDF Preview" class="w-100 h-100 border-0"></iframe>
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-top pt-3">
+    <a href="{% url 'quotations:quote_basket' %}" class="btn btn-outline-secondary">
+      <i class="bi bi-pencil me-1"></i>Back to Edit Details
+    </a>
+    <form method="post" action="{% url 'quotations:quote_basket_send' %}" class="js-loading-form">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-success px-4 fw-semibold">
+        <i class="bi bi-send-check me-2"></i>Confirm &amp; Send Quote Request to Supplier(s)
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

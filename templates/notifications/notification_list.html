@@ -1,0 +1,54 @@
+{% extends 'dashboard/dashboard_base.html' %}
+
+{% block title %}Notifications — Digital Procurement Ecosystem{% endblock %}
+
+{% block dashboard_content %}
+<div class="dpe-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h4 class="fw-bold text-navy mb-0">Notifications</h4>
+      <small class="text-muted">Track RFQs, submitted quotations, and account updates.</small>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="?filter=" class="btn btn-sm {% if not filter_state %}btn-navy{% else %}btn-outline-secondary{% endif %}">All</a>
+      <a href="?filter=unread" class="btn btn-sm {% if filter_state == 'unread' %}btn-navy{% else %}btn-outline-secondary{% endif %}">Unread</a>
+      <form method="post" action="{% url 'notifications:mark_all_read' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-outline-success">Mark All Read</button>
+      </form>
+    </div>
+  </div>
+
+  {% if page_obj.object_list %}
+    <div class="list-group">
+      {% for note in page_obj %}
+        <div class="list-group-item {% if not note.is_read %}bg-light border-start border-4 border-success{% endif %}">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <h6 class="fw-bold text-navy mb-1">
+                {{ note.title }}
+                {% if not note.is_read %}<span class="badge bg-success ms-1">New</span>{% endif %}
+              </h6>
+              <p class="small text-secondary mb-1">{{ note.message }}</p>
+              <small class="text-muted">{{ note.created_at|date:"M d, Y H:i" }}</small>
+            </div>
+            <div class="d-flex gap-1 flex-shrink-0">
+              {% if note.link_url %}
+                <a href="{% url 'notifications:mark_read' note.pk %}?follow=1" class="btn btn-sm btn-outline-navy">Open</a>
+              {% elif not note.is_read %}
+                <a href="{% url 'notifications:mark_read' note.pk %}" class="btn btn-sm btn-outline-secondary">Mark Read</a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    {% include 'includes/pagination.html' %}
+  {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-bell-slash fs-1 d-block mb-2"></i>
+      No notifications to display.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

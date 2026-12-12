@@ -1,0 +1,111 @@
+{% extends 'dashboard/dashboard_base.html' %}
+
+{% block title %}Quote Basket — Digital Procurement Ecosystem{% endblock %}
+
+{% block dashboard_content %}
+<div class="dpe-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h4 class="fw-bold text-navy mb-1">Quote Request Basket</h4>
+      <p class="text-muted small mb-0">
+        Adjust quantities and specifications per product, then preview your quote document (HTML &amp; PDF) before sending to supplier(s).
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'products:list' %}" class="btn btn-outline-navy btn-sm">
+        <i class="bi bi-plus-circle me-1"></i>Add More Products
+      </a>
+      {% if items_flat %}
+        <a href="{% url 'quotations:quote_basket_clear' %}" class="btn btn-outline-danger btn-sm">Clear Basket</a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if items_flat %}
+    <form method="post" class="js-loading-form">
+      {% csrf_token %}
+
+      {% for group in supplier_groups %}
+        <div class="border rounded p-3 mb-4 bg-light">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold text-navy mb-0">
+              <i class="bi bi-building me-1 text-success"></i>{{ group.supplier.business_name }}
+              <small class="text-muted fw-normal">({{ group.supplier.location }})</small>
+            </h6>
+            <span class="badge bg-white text-navy border">{{ group.items|length }} item{{ group.items|length|pluralize }}</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-bordered bg-white align-middle small mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Product</th>
+                  <th style="width:110px;">Qty</th>
+                  <th style="width:110px;">Unit</th>
+                  <th>Listed Price</th>
+                  <th>Item Specifications</th>
+                  <th class="text-end" style="width:60px;">Remove</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in group.items %}
+                  <tr>
+                    <td>
+                      <a href="{{ row.product.get_absolute_url }}" class="fw-semibold text-navy text-decoration-none">{{ row.product.name }}</a>
+                      <div class="text-muted">{{ row.product.model_number|default:"-" }}</div>
+                    </td>
+                    <td>
+                      <input type="number" name="qty_{{ row.product.id }}" value="{{ row.quantity }}" min="1" class="form-control form-control-sm" required>
+                    </td>
+                    <td>
+                      <input type="text" name="unit_{{ row.product.id }}" value="{{ row.unit_of_measurement }}" class="form-control form-control-sm">
+                    </td>
+                    <td class="fw-semibold text-navy">{{ row.product.currency }} {{ row.product.price|floatformat:2 }}</td>
+                    <td>
+                      <input type="text" name="specs_{{ row.product.id }}" value="{{ row.additional_specifications }}" class="form-control form-control-sm" placeholder="Optional grade/notes...">
+                    </td>
+                    <td class="text-end">
+                      <a href="{% url 'quotations:quote_basket_remove' row.product.id %}" class="btn btn-outline-danger btn-sm" title="Remove">
+                        <i class="bi bi-trash"></i>
+                      </a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% endfor %}
+
+      <div class="row g-3 mb-4">
+        <div class="col-md-8">
+          <label for="id_delivery_location" class="form-label fw-semibold small">Delivery Location <span class="text-danger">*</span></label>
+          <input type="text" name="delivery_location" id="id_delivery_location" value="{{ delivery_location }}" class="form-control" placeholder="Site address, city, or warehouse" required>
+        </div>
+        <div class="col-md-4">
+          <label for="id_required_delivery_date" class="form-label fw-semibold small">Required Delivery Date <span class="text-danger">*</span></label>
+          <input type="date" name="required_delivery_date" id="id_required_delivery_date" value="{{ required_delivery_date }}" class="form-control" required>
+        </div>
+        <div class="col-12">
+          <label for="id_additional_instructions" class="form-label fw-semibold small">Additional Instructions (Optional)</label>
+          <textarea name="additional_instructions" id="id_additional_instructions" rows="3" class="form-control" placeholder="Tender reference, delivery hours, packaging requirements...">{{ additional_instructions }}</textarea>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-top pt-3">
+        <small class="text-muted">Nothing is sent to suppliers until you confirm on the next preview screen.</small>
+        <button type="submit" class="btn btn-navy px-4">
+          <i class="bi bi-eye me-2"></i>Preview Quote Before Sending
+        </button>
+      </div>
+    </form>
+  {% else %}
+    <div class="text-center py-5">
+      <i class="bi bi-file-earmark-plus display-4 text-muted d-block mb-3"></i>
+      <h5 class="fw-bold text-navy">Your Quote Basket is Empty</h5>
+      <p class="text-muted small mb-3">Browse products and click <strong>Add to Quote</strong> on each product you want to include.</p>
+      <a href="{% url 'products:list' %}" class="btn btn-success">Browse Products</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

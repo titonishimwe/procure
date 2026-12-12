@@ -1,0 +1,105 @@
+{% extends 'dashboard/dashboard_base.html' %}
+
+{% block title %}Supplier Dashboard — Digital Procurement Ecosystem{% endblock %}
+
+{% block dashboard_content %}
+<div class="dpe-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <h4 class="fw-bold text-navy mb-1">Welcome, {{ supplier.business_name }}</h4>
+      <p class="text-muted small mb-0">
+        Verification Status:
+        <span class="badge {% if supplier.is_verified %}bg-success{% else %}bg-warning text-dark{% endif %}">
+          {{ supplier.get_verification_status_display }}
+        </span>
+      </p>
+    </div>
+    <a href="{% url 'products:supplier_create' %}" class="btn btn-success btn-sm">
+      <i class="bi bi-plus-circle me-1"></i>Add New Product
+    </a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl">
+    <div class="dpe-card p-3 h-100">
+      <div class="small text-muted">Products Listed</div>
+      <div class="fs-3 fw-bold text-navy">{{ metrics.total_products }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl">
+    <div class="dpe-card p-3 h-100">
+      <div class="small text-muted">Active Approved</div>
+      <div class="fs-3 fw-bold text-success">{{ metrics.active_products }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl">
+    <div class="dpe-card p-3 h-100">
+      <div class="small text-muted">Pending Approval</div>
+      <div class="fs-3 fw-bold text-warning">{{ metrics.pending_approvals }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-6 col-xl">
+    <div class="dpe-card p-3 h-100">
+      <div class="small text-muted">New RFQs</div>
+      <div class="fs-3 fw-bold text-primary">{{ metrics.new_rfqs }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-6 col-xl">
+    <div class="dpe-card p-3 h-100">
+      <div class="small text-muted">Submitted Quotes</div>
+      <div class="fs-3 fw-bold text-navy">{{ metrics.submitted_quotations }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="dpe-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold text-navy mb-0">Recent Incoming RFQs</h6>
+        <a href="{% url 'quotations:supplier_rfq_list' %}" class="small text-decoration-none">View All</a>
+      </div>
+      {% if recent_rfqs %}
+        <div class="list-group list-group-flush small">
+          {% for rfq in recent_rfqs %}
+            <a href="{{ rfq.get_absolute_url }}" class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-semibold text-navy">{{ rfq.reference_number }}</div>
+                <div class="text-muted">From {{ rfq.bidder.full_name }} &bull; Due {{ rfq.required_delivery_date|date:"M d" }}</div>
+              </div>
+              <span class="badge bg-light text-dark border">{{ rfq.get_status_display }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted small mb-0">No incoming RFQs yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="dpe-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold text-navy mb-0">Recent Submitted Quotations</h6>
+        <a href="{% url 'quotations:supplier_quotation_list' %}" class="small text-decoration-none">View All</a>
+      </div>
+      {% if recent_quotations %}
+        <div class="list-group list-group-flush small">
+          {% for q in recent_quotations %}
+            <a href="{{ q.get_absolute_url }}" class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-semibold text-navy">{{ q.reference_number }} &mdash; {{ q.currency }} {{ q.total_amount|floatformat:2 }}</div>
+                <div class="text-muted">To {{ q.bidder.full_name }}</div>
+              </div>
+              <span class="badge bg-secondary">{{ q.get_status_display }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted small mb-0">No quotations submitted yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

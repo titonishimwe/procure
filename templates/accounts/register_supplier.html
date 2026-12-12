@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Supplier Registration — Digital Procurement Ecosystem{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center my-3">
+  <div class="col-lg-8">
+    <div class="dpe-card p-4 p-md-5">
+      <div class="mb-4">
+        <span class="badge bg-success mb-2">Producer / Supplier</span>
+        <h3 class="fw-bold text-navy mb-1">Register Your Supplier Business</h3>
+        <p class="text-muted small mb-0">Create your supplier account and company profile to list products and receive RFQs.</p>
+      </div>
+
+      <form method="post" enctype="multipart/form-data" class="js-loading-form" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="row g-3">
+          {% for field in form %}
+            <div class="{% if field.name == 'description' or field.name == 'address' %}col-12{% else %}col-md-6{% endif %}">
+              <label for="{{ field.id_for_label }}" class="form-label fw-semibold small">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}
+                <div class="form-text">{{ field.help_text }}</div>
+              {% endif %}
+              {% for error in field.errors %}
+                <div class="text-danger small mt-1">{{ error }}</div>
+              {% endfor %}
+            </div>
+          {% endfor %}
+        </div>
+
+        <button type="submit" class="btn btn-success w-100 py-2 fw-semibold mt-4">Create Supplier Account</button>
+      </form>
+
+      <div class="text-center mt-3 small text-muted">
+        Looking to buy or request quotations? <a href="{% url 'accounts:register_bidder' %}" class="fw-semibold">Bidder Registration</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

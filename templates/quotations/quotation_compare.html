@@ -1,0 +1,77 @@
+{% extends 'dashboard/dashboard_base.html' %}
+
+{% block title %}Compare Received Quotations — Bidder Portal{% endblock %}
+
+{% block dashboard_content %}
+<div class="dpe-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h4 class="fw-bold text-navy mb-0">Compare Received Quotations</h4>
+      <small class="text-muted">{% if batch %}Comparing Batch {{ batch }}{% else %}Side-by-side comparison of supplier quotations.{% endif %}</small>
+    </div>
+    <button type="button" onclick="window.print()" class="btn btn-outline-secondary btn-sm no-print">
+      <i class="bi bi-printer me-1"></i>Print Comparison
+    </button>
+  </div>
+
+  {% if comparison_rows %}
+    {% if not single_currency %}
+      <div class="alert alert-warning small">Mixed currencies detected; lowest-total highlighting is disabled.</div>
+    {% endif %}
+
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle small mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Supplier &amp; Ref</th>
+            <th>Items Quoted</th>
+            <th>Subtotal</th>
+            <th>Delivery Cost</th>
+            <th>Taxes</th>
+            <th>Total Amount</th>
+            <th>Delivery Estimate</th>
+            <th>Valid Until</th>
+            <th>Status</th>
+            <th class="no-print text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in comparison_rows %}
+            {% with q=row.quotation %}
+            <tr class="{% if row.is_lowest_total %}table-success{% endif %}">
+              <td>
+                <div class="fw-bold text-navy">{{ q.supplier.business_name }}</div>
+                <a href="{{ q.get_absolute_url }}" class="small">{{ q.reference_number }}</a>
+                {% if row.is_lowest_total %}
+                  <div><span class="badge bg-success mt-1">Lowest Total</span></div>
+                {% endif %}
+              </td>
+              <td>
+                {% for item in q.items.all %}
+                  <div>{{ item.product_name }}: {{ item.quantity }} x {{ q.currency }} {{ item.unit_price|floatformat:2 }}</div>
+                {% endfor %}
+              </td>
+              <td>{{ q.currency }} {{ q.subtotal|floatformat:2 }}</td>
+              <td>{{ q.currency }} {{ q.delivery_cost|floatformat:2 }}</td>
+              <td>{{ q.currency }} {{ q.tax_amount|floatformat:2 }}</td>
+              <td class="fw-bold text-navy">{{ q.currency }} {{ q.total_amount|floatformat:2 }}</td>
+              <td>{{ q.delivery_estimate }}</td>
+              <td>{{ q.valid_until|date:"M d, Y"|default:"-" }}</td>
+              <td><span class="badge bg-secondary">{{ q.get_status_display }}</span></td>
+              <td class="no-print text-end">
+                <a href="{{ q.get_absolute_url }}" class="btn btn-outline-navy btn-sm mb-1">Open</a>
+                <a href="{% url 'quotations:quotation_pdf' q.reference_number %}" class="btn btn-outline-success btn-sm mb-1"><i class="bi bi-file-pdf"></i></a>
+              </td>
+            </tr>
+            {% endwith %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="text-center py-5 text-muted">
+      No quotations available to compare yet.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends 'dashboard/dashboard_base.html' %}
+
+{% block title %}Incoming RFQs — Supplier Portal{% endblock %}
+
+{% block dashboard_content %}
+<div class="dpe-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h4 class="fw-bold text-navy mb-0">Incoming Quotation Requests (RFQs)</h4>
+      <small class="text-muted">Review buyer requests and prepare official quotations.</small>
+    </div>
+  </div>
+
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+      <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value="">All Statuses</option>
+        {% for code, label in status_choices %}
+          <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+
+  {% if page_obj.object_list %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle small mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>RFQ Ref</th>
+            <th>Bidder</th>
+            <th>Requested Items</th>
+            <th>Delivery Location</th>
+            <th>Required Date</th>
+            <th>Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for rfq in page_obj %}
+            <tr>
+              <td class="fw-bold text-navy">{{ rfq.reference_number }}</td>
+              <td>{{ rfq.bidder.full_name }}</td>
+              <td>
+                {% for item in rfq.items.all %}
+                  {{ item.product.name }} ({{ item.quantity }} {{ item.unit_of_measurement }}){% if not forloop.last %}, {% endif %}
+                {% endfor %}
+              </td>
+              <td>{{ rfq.delivery_location }}</td>
+              <td>{{ rfq.required_delivery_date|date:"M d, Y" }}</td>
+              <td>
+                <span class="badge {% if rfq.status == 'ACCEPTED' %}bg-success{% elif rfq.status == 'QUOTED' %}bg-primary{% elif rfq.status == 'DECLINED' or rfq.status == 'CANCELLED' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                  {{ rfq.get_status_display }}
+                </span>
+              </td>
+              <td class="text-end">
+                <a href="{{ rfq.get_absolute_url }}" class="btn btn-outline-navy btn-sm">Open</a>
+                {% if rfq.status in 'PENDING,VIEWED' %}
+                  <a href="{% url 'quotations:quotation_create' rfq.reference_number %}" class="btn btn-success btn-sm">Quote</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include 'includes/pagination.html' %}
+  {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+      No incoming quotation requests yet.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

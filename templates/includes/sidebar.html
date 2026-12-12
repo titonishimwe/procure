@@ -1,0 +1,116 @@
+{% with url_name=request.resolver_match.url_name app_name=request.resolver_match.app_name %}
+<div class="dashboard-sidebar no-print">
+  {% if user.is_platform_admin %}
+    <div class="px-2 pb-2 mb-2 border-bottom">
+      <span class="badge bg-navy">Platform Admin</span>
+    </div>
+    <nav class="nav flex-column">
+      <a class="nav-link {% if url_name == 'admin' %}active{% endif %}" href="{% url 'dashboard:admin' %}">
+        <i class="bi bi-speedometer2"></i> Dashboard
+      </a>
+      <a class="nav-link {% if url_name == 'admin_users' %}active{% endif %}" href="{% url 'dashboard:admin_users' %}">
+        <i class="bi bi-people"></i> User Management
+      </a>
+      <a class="nav-link {% if url_name == 'admin_suppliers' %}active{% endif %}" href="{% url 'dashboard:admin_suppliers' %}">
+        <i class="bi bi-building-check"></i> Supplier Management
+      </a>
+      <a class="nav-link {% if url_name == 'admin_bidders' %}active{% endif %}" href="{% url 'dashboard:admin_bidders' %}">
+        <i class="bi bi-person-badge"></i> Bidder Management
+      </a>
+      <a class="nav-link {% if url_name == 'admin_products' %}active{% endif %}" href="{% url 'dashboard:admin_products' %}">
+        <i class="bi bi-box-seam"></i> Product Management
+      </a>
+      <a class="nav-link {% if 'admin_categor' in url_name %}active{% endif %}" href="{% url 'dashboard:admin_categories' %}">
+        <i class="bi bi-tags"></i> Product Categories
+      </a>
+      <a class="nav-link {% if url_name == 'admin_rfqs' %}active{% endif %}" href="{% url 'dashboard:admin_rfqs' %}">
+        <i class="bi bi-file-earmark-text"></i> RFQ Management
+      </a>
+      <a class="nav-link {% if url_name == 'admin_quotations' %}active{% endif %}" href="{% url 'dashboard:admin_quotations' %}">
+        <i class="bi bi-receipt"></i> Quotation Management
+      </a>
+      <a class="nav-link {% if url_name == 'admin_reports' %}active{% endif %}" href="{% url 'dashboard:admin_reports' %}">
+        <i class="bi bi-bar-chart"></i> Reports
+      </a>
+      <a class="nav-link {% if url_name == 'admin_settings' %}active{% endif %}" href="{% url 'dashboard:admin_settings' %}">
+        <i class="bi bi-gear"></i> Platform Settings
+      </a>
+    </nav>
+  {% elif user.is_supplier %}
+    <div class="px-2 pb-2 mb-2 border-bottom">
+      <span class="badge bg-success">Supplier Portal</span>
+    </div>
+    <nav class="nav flex-column">
+      <a class="nav-link {% if url_name == 'supplier' %}active{% endif %}" href="{% url 'dashboard:supplier' %}">
+        <i class="bi bi-speedometer2"></i> Overview
+      </a>
+      <a class="nav-link {% if app_name == 'suppliers' and url_name == 'edit_profile' %}active{% endif %}" href="{% url 'suppliers:edit_profile' %}">
+        <i class="bi bi-building"></i> Company Profile
+      </a>
+      <a class="nav-link {% if app_name == 'products' and url_name == 'supplier_list' %}active{% endif %}" href="{% url 'products:supplier_list' %}">
+        <i class="bi bi-box-seam"></i> My Products
+      </a>
+      <a class="nav-link {% if app_name == 'products' and url_name == 'supplier_create' %}active{% endif %}" href="{% url 'products:supplier_create' %}">
+        <i class="bi bi-plus-circle"></i> Add Product
+      </a>
+      <a class="nav-link {% if url_name == 'supplier_categories' %}active{% endif %}" href="{% url 'dashboard:supplier_categories' %}">
+        <i class="bi bi-tags"></i> Manage Categories
+      </a>
+      <a class="nav-link {% if url_name == 'supplier_rfq_list' %}active{% endif %}" href="{% url 'quotations:supplier_rfq_list' %}">
+        <i class="bi bi-inbox"></i> Incoming RFQs
+      </a>
+      <a class="nav-link {% if url_name == 'supplier_quotation_list' %}active{% endif %}" href="{% url 'quotations:supplier_quotation_list' %}">
+        <i class="bi bi-receipt"></i> Quotation History
+      </a>
+      <a class="nav-link {% if app_name == 'notifications' %}active{% endif %}" href="{% url 'notifications:list' %}">
+        <i class="bi bi-bell"></i> Notifications
+        {% if unread_notification_count > 0 %}
+          <span class="badge bg-success ms-auto">{{ unread_notification_count }}</span>
+        {% endif %}
+      </a>
+      <a class="nav-link {% if url_name == 'password_change' %}active{% endif %}" href="{% url 'accounts:password_change' %}">
+        <i class="bi bi-shield-lock"></i> Account Settings
+      </a>
+    </nav>
+  {% else %}
+    <div class="px-2 pb-2 mb-2 border-bottom">
+      <span class="badge bg-navy">Bidder Portal</span>
+    </div>
+    <nav class="nav flex-column">
+      <a class="nav-link {% if url_name == 'bidder' %}active{% endif %}" href="{% url 'dashboard:bidder' %}">
+        <i class="bi bi-speedometer2"></i> Overview
+      </a>
+      <a class="nav-link {% if app_name == 'products' and url_name == 'list' %}active{% endif %}" href="{% url 'products:list' %}">
+        <i class="bi bi-search"></i> Search Products
+      </a>
+      <a class="nav-link {% if app_name == 'products' and url_name == 'categories' %}active{% endif %}" href="{% url 'products:categories' %}">
+        <i class="bi bi-grid"></i> Browse Categories
+      </a>
+      <a class="nav-link {% if app_name == 'products' and url_name == 'compare' %}active{% endif %}" href="{% url 'products:compare' %}">
+        <i class="bi bi-columns-gap"></i> Compare Products
+      </a>
+      <a class="nav-link {% if url_name == 'quote_basket' or url_name == 'quote_basket_preview' %}active{% endif %}" href="{% url 'quotations:quote_basket' %}">
+        <i class="bi bi-file-earmark-plus"></i> Quote Basket
+        {% if quote_basket_count > 0 %}
+          <span class="badge bg-success ms-auto">{{ quote_basket_count }}</span>
+        {% endif %}
+      </a>
+      <a class="nav-link {% if url_name == 'bidder_rfq_list' %}active{% endif %}" href="{% url 'quotations:bidder_rfq_list' %}">
+        <i class="bi bi-send"></i> My RFQ Requests
+      </a>
+      <a class="nav-link {% if url_name == 'bidder_quotation_list' or url_name == 'bidder_quotation_compare' %}active{% endif %}" href="{% url 'quotations:bidder_quotation_list' %}">
+        <i class="bi bi-file-earmark-check"></i> Received Quotations
+      </a>
+      <a class="nav-link {% if app_name == 'accounts' and url_name == 'profile' %}active{% endif %}" href="{% url 'accounts:profile' %}">
+        <i class="bi bi-person"></i> My Profile
+      </a>
+      <a class="nav-link {% if app_name == 'notifications' %}active{% endif %}" href="{% url 'notifications:list' %}">
+        <i class="bi bi-bell"></i> Notifications
+        {% if unread_notification_count > 0 %}
+          <span class="badge bg-success ms-auto">{{ unread_notification_count }}</span>
+        {% endif %}
+      </a>
+    </nav>
+  {% endif %}
+</div>
+{% endwith %}

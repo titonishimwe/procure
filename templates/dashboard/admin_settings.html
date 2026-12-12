@@ -1,0 +1,16 @@
+{% extends 'dashboard/dashboard_base.html' %}
+
+{% block title %}Platform Settings — Admin{% endblock %}
+
+{% block dashboard_content %}
+<div class="dpe-card p-4">
+  <h4 class="fw-bold text-navy mb-3">Platform Settings</h4>
+  <p class="small text-muted">Runtime environment and security configuration overview.</p>
+  <table class="table table-bordered small mb-4">
+    <tr><th class="bg-light w-25">Database Backend</th><td><code>{{ db_engine }}</code></td></tr>
+    <tr><th class="bg-light">Debug Mode</th><td>{{ debug_mode|yesno:"Enabled (Local Development),Disabled (Production)" }}</td></tr>
+    <tr><th class="bg-light">Email Backend</th><td><code>{{ email_backend }}</code></td></tr>
+  </table>
+  <a href="{% url 'admin:index' %}" class="btn btn-navy btn-sm">Open Django Backend Admin</a>
+</div>
+{% endblock %}

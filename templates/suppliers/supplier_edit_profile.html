@@ -1,0 +1,39 @@
+{% extends 'dashboard/dashboard_base.html' %}
+
+{% block title %}Company Profile — Supplier Portal{% endblock %}
+
+{% block dashboard_content %}
+<div class="dpe-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h4 class="fw-bold text-navy mb-0">Company Profile</h4>
+      <small class="text-muted">Update your supplier business details visible to bidders.</small>
+    </div>
+    <span class="badge {% if supplier.is_verified %}bg-success{% else %}bg-warning text-dark{% endif %} px-3 py-2">
+      {{ supplier.get_verification_status_display }}
+    </span>
+  </div>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="row g-3">
+      {% for field in form %}
+        <div class="{% if field.name == 'description' or field.name == 'address' %}col-12{% else %}col-md-6{% endif %}">
+          <label for="{{ field.id_for_label }}" class="form-label fw-semibold small">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}
+            <div class="form-text">{{ field.help_text }}</div>
+          {% endif %}
+          {% for error in field.errors %}
+            <div class="text-danger small mt-1">{{ error }}</div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="mt-4 d-flex gap-2">
+      <button type="submit" class="btn btn-navy">Save Company Profile</button>
+      <a href="{{ supplier.get_absolute_url }}" class="btn btn-outline-secondary">View Public Profile</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

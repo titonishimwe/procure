@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account — Digital Procurement Ecosystem{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center my-4">
+  <div class="col-lg-9">
+    <div class="text-center mb-4">
+      <h2 class="fw-bold text-navy">Choose Your Account Type</h2>
+      <p class="text-muted">Select how you will use the Digital Procurement Ecosystem.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="dpe-card p-4 h-100 d-flex flex-column">
+          <div class="stat-card-icon bg-green-soft mb-3"><i class="bi bi-search"></i></div>
+          <h4 class="fw-bold text-navy">Bidder / Tenderer</h4>
+          <p class="text-muted small flex-grow-1">
+            For companies, contractors, organizations, and individuals sourcing products or services. Search catalogues, compare supplier prices, send RFQs, and download official quotations.
+          </p>
+          <a href="{% url 'accounts:register_bidder' %}" class="btn btn-navy w-100 mt-3">
+            Register as Bidder <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="dpe-card p-4 h-100 d-flex flex-column">
+          <div class="stat-card-icon bg-green-soft mb-3"><i class="bi bi-building"></i></div>
+          <h4 class="fw-bold text-navy">Producer / Supplier</h4>
+          <p class="text-muted small flex-grow-1">
+            For manufacturers, distributors, wholesalers, retailers, and service providers. Create a business profile, publish product listings &amp; prices, and respond to quotation requests.
+          </p>
+          <a href="{% url 'accounts:register_supplier' %}" class="btn btn-success w-100 mt-3">
+            Register as Supplier <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mt-4 small text-muted">
+      Already registered? <a href="{% url 'accounts:login' %}" class="fw-semibold text-navy">Sign in here</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

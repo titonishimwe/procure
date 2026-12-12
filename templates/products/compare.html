@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+
+{% block title %}Compare Products &amp; Prices — Digital Procurement Ecosystem{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h2 class="fw-bold text-navy mb-1">Product &amp; Price Comparison</h2>
+    <p class="text-muted mb-0">Inspect technical specifications, supplier locations, stock availability, and listed prices side by side.</p>
+  </div>
+  {% if comparison_items %}
+    <div class="d-flex flex-wrap gap-2 no-print">
+      {% if not user.is_authenticated or user.is_bidder %}
+        <a href="{% url 'quotations:rfq_create' %}?products={% for row in comparison_items %}{{ row.product.id }}{% if not forloop.last %},{% endif %}{% endfor %}" class="btn btn-success btn-sm">
+          <i class="bi bi-send me-1"></i>Request Quote for All
+        </a>
+      {% endif %}
+      <a href="{% url 'products:compare_export' %}" class="btn btn-outline-navy btn-sm">
+        <i class="bi bi-download me-1"></i>Download CSV
+      </a>
+      <button type="button" onclick="window.print()" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-printer me-1"></i>Print
+      </button>
+      <a href="{% url 'products:compare_clear' %}" class="btn btn-outline-danger btn-sm">Clear All</a>
+    </div>
+  {% endif %}
+</div>
+
+{% if comparison_items %}
+  {% if has_spec_differences %}
+    <div class="alert alert-info">
+      <i class="bi bi-info-circle-fill me-2"></i>
+      <strong>Inspect Specifications Carefully:</strong>
+      {% if multiple_categories %}
+        These items belong to different categories and have different technical specifications.
+      {% else %}
+        Technical specifications vary across the compared listings. Review all specifications before selecting a supplier.
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% if not single_currency %}
+    <div class="alert alert-warning">
+      <i class="bi bi-currency-exchange me-2"></i>
+      These listings use different currencies. Lowest price highlighting is disabled across mixed currencies.
+    </div>
+  {% endif %}
+
+  <div class="dpe-card p-3">
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th style="min-width:180px;" class="text-navy">Attribute</th>
+            {% for row in comparison_items %}
+              <th style="min-width:220px;" class="{% if row.is_lowest_price %}compare-lowest-col{% endif %}">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                  <a href="{{ row.product.get_absolute_url }}" class="fw-bold text-navy text-decoration-none">{{ row.product.name }}</a>
+                  <a href="{% url 'products:compare_remove' row.product.id %}" class="btn-close btn-sm no-print" title="Remove"></a>
+                </div>
+                {% if row.is_lowest_price %}
+                  <span class="badge bg-success mt-1"><i class="bi bi-tag-fill me-1"></i>Lowest Listed Price</span>
+                {% endif %}
+              </th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th class="bg-light">Product Image</th>
+            {% for row in comparison_items %}
+              <td class="text-center {% if row.is_lowest_price %}compare-lowest-col{% endif %}">
+                {% if row.product.image %}
+                  <img src="{{ row.product.image.url }}" alt="{{ row.product.name }}" style="height:110px;object-fit:contain;" class="img-fluid">
+                {% else %}
+                  <i class="bi bi-box-seam fs-1 text-muted"></i>
+                {% endif %}
+              </td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <th class="bg-light">Supplier</th>
+            {% for row in comparison_items %}
+              <td class="{% if row.is_lowest_price %}compare-lowest-col{% endif %}">
+                <a href="{{ row.product.supplier.get_absolute_url }}" class="fw-semibold text-navy text-decoration-none">
+                  {{ row.product.supplier.business_name }}
+                </a>
+                {% if row.product.supplier.is_verified %}
+                  <i class="bi bi-patch-check-fill text-success ms-1" title="Verified Supplier"></i>
+                {% endif %}
+              </td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <th class="bg-light">Listed Price</th>
+            {% for row in comparison_items %}
+              <td class="{% if row.is_lowest_price %}compare-lowest-col{% endif %}">
+                <span class="fs-5 fw-bold text-navy">{{ row.product.currency }} {{ row.product.price|floatformat:2 }}</span>
+                <div class="small text-muted">per {{ row.product.unit_of_measurement }}</div>
+              </td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <th class="bg-light">Category</th>
+            {% for row in comparison_items %}
+              <td>{{ row.product.category.name }}</td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <th class="bg-light">Brand / Manufacturer</th>
+            {% for row in comparison_items %}
+              <td>
+                <div><strong>Brand:</strong> {{ row.product.brand|default:"N/A" }}</div>
+                <div class="small text-muted"><strong>Mfr:</strong> {{ row.product.manufacturer|default:"N/A" }}</div>
+              </td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <th class="bg-light">Model / Reference</th>
+            {% for row in comparison_items %}
+              <td>{{ row.product.model_number|default:"N/A" }}</td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <th class="bg-light">Stock Availability</th>
+            {% for row in comparison_items %}
+              <td>
+                <span class="badge {% if row.product.availability_status == 'IN_STOCK' %}bg-green-soft{% else %}bg-light text-dark border{% endif %}">
+                  {{ row.product.get_availability_status_display }}
+                </span>
+                <div class="small text-muted mt-1">{{ row.product.stock_quantity }} {{ row.product.unit_of_measurement }}(s)</div>
+              </td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <th class="bg-light">Supplier Location</th>
+            {% for row in comparison_items %}
+              <td><i class="bi bi-geo-alt me-1 text-muted"></i>{{ row.product.supplier.location }}</td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <th class="bg-light">Last Price Update</th>
+            {% for row in comparison_items %}
+              <td>{{ row.product.price_updated_at|date:"M d, Y" }}</td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <th class="bg-light">Description</th>
+            {% for row in comparison_items %}
+              <td class="small">{{ row.product.description }}</td>
+            {% endfor %}
+          </tr>
+          <tr>
+            <th class="bg-light">Technical Specifications</th>
+            {% for row in comparison_items %}
+              <td class="small">
+                {% if row.parsed_specs %}
+                  <ul class="list-unstyled mb-0">
+                    {% for key, val in row.parsed_specs %}
+                      <li><strong>{{ key }}:</strong> {{ val }}</li>
+                    {% endfor %}
+                  </ul>
+                {% else %}
+                  <span class="text-muted">Not specified</span>
+                {% endif %}
+              </td>
+            {% endfor %}
+          </tr>
+          <tr class="no-print">
+            <th class="bg-light">Actions</th>
+            {% for row in comparison_items %}
+              <td>
+                <div class="d-grid gap-1">
+                  {% if not user.is_authenticated or user.is_bidder %}
+                    <a href="{% url 'quotations:rfq_create' %}?product={{ row.product.id }}" class="btn btn-success btn-sm">
+                      Request Quotation
+                    </a>
+                  {% endif %}
+                  <a href="{{ row.product.get_absolute_url }}" class="btn btn-outline-navy btn-sm">View Product</a>
+                </div>
+              </td>
+            {% endfor %}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="dpe-card p-5 text-center">
+    <i class="bi bi-columns-gap display-4 text-muted d-block mb-3"></i>
+    <h4 class="fw-bold text-navy">Your Comparison List is Empty</h4>
+    <p class="text-muted mb-3">Browse products from different suppliers and click the compare button to inspect prices and specifications side by side.</p>
+    <a href="{% url 'products:list' %}" class="btn btn-navy">Find Products to Compare</a>
+  </div>
+{% endif %}
+{% endblock %}

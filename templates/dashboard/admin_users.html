@@ -1,0 +1,69 @@
+{% extends 'dashboard/dashboard_base.html' %}
+
+{% block title %}User Management — Admin{% endblock %}
+
+{% block dashboard_content %}
+<div class="dpe-card p-4">
+  <h4 class="fw-bold text-navy mb-3">User Management</h4>
+
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-md-5">
+      <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Search name or email...">
+    </div>
+    <div class="col-md-4">
+      <select name="role" class="form-select form-select-sm">
+        <option value="">All Roles</option>
+        {% for code, label in role_choices %}
+          <option value="{{ code }}" {% if selected_role == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-grid">
+      <button type="submit" class="btn btn-navy btn-sm">Filter</button>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle small mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Joined</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in page_obj %}
+          <tr>
+            <td class="fw-semibold text-navy">{{ u.full_name }}</td>
+            <td>{{ u.email }}</td>
+            <td><span class="badge bg-light text-navy border">{{ u.get_role_display }}</span></td>
+            <td>
+              {% if u.is_active %}
+                <span class="badge bg-success">Active</span>
+              {% else %}
+                <span class="badge bg-danger">Inactive</span>
+              {% endif %}
+            </td>
+            <td>{{ u.created_at|date:"M d, Y" }}</td>
+            <td class="text-end">
+              {% if u != request.user %}
+                <form method="post" action="{% url 'dashboard:admin_user_toggle' u.pk %}" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                    {% if u.is_active %}Deactivate{% else %}Activate{% endif %}
+                  </button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include 'includes/pagination.html' %}
+</div>
+{% endblock %}

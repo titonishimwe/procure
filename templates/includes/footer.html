@@ -1,0 +1,45 @@
+<footer class="dpe-footer py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <h5 class="text-white fw-bold mb-2">Digital Procurement Ecosystem</h5>
+        <p class="small mb-2 text-success fw-semibold">From Tender to Delivery. All in One.</p>
+        <p class="small mb-0">
+          Connecting bidders and tenderers with verified producers and suppliers for transparent product discovery,
+          side-by-side price comparison, and streamlined quotation requests.
+        </p>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6 class="text-white fw-semibold mb-3">Marketplace</h6>
+        <ul class="list-unstyled small d-grid gap-2">
+          <li><a href="{% url 'products:list' %}">Find Products</a></li>
+          <li><a href="{% url 'products:categories' %}">Categories</a></li>
+          <li><a href="{% url 'suppliers:list' %}">Supplier Directory</a></li>
+          <li><a href="{% url 'products:compare' %}">Compare Prices</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-3">
+        <h6 class="text-white fw-semibold mb-3">Get Started</h6>
+        <ul class="list-unstyled small d-grid gap-2">
+          <li><a href="{% url 'accounts:register_bidder' %}">Register as Bidder</a></li>
+          <li><a href="{% url 'accounts:register_supplier' %}">Register as Supplier</a></li>
+          <li><a href="{% url 'accounts:login' %}">Sign In to Account</a></li>
+          <li><a href="{% url 'quotations:rfq_create' %}">Request a Quotation</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-3">
+        <h6 class="text-white fw-semibold mb-3">Contact &amp; Support</h6>
+        <ul class="list-unstyled small d-grid gap-2">
+          <li><i class="bi bi-envelope me-2"></i>support@digitalprocurement.local</li>
+          <li><i class="bi bi-telephone me-2"></i>+250 788 000 100</li>
+          <li><i class="bi bi-geo-alt me-2"></i>Kigali Business District</li>
+        </ul>
+      </div>
+    </div>
+    <hr class="border-secondary my-4">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center small">
+      <span>&copy; {% now "Y" %} Digital Procurement Ecosystem. All rights reserved.</span>
+      <span>Built with Django &amp; Bootstrap 5</span>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,51 @@
+{% extends 'dashboard/dashboard_base.html' %}
+
+{% block title %}Platform Reports — Admin{% endblock %}
+
+{% block dashboard_content %}
+<div class="dpe-card p-4 mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h4 class="fw-bold text-navy mb-0">Platform Reports</h4>
+      <small class="text-muted">Category distribution, supplier activity, and RFQ funnel metrics.</small>
+    </div>
+    <a href="?export=csv" class="btn btn-outline-navy btn-sm"><i class="bi bi-download me-1"></i>Export Category CSV</a>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="p-3 bg-light rounded border"><div class="small text-muted">Total RFQs</div><div class="fs-4 fw-bold text-navy">{{ rfq_stats.total }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="p-3 bg-light rounded border"><div class="small text-muted">Quoted</div><div class="fs-4 fw-bold text-primary">{{ rfq_stats.quoted }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="p-3 bg-light rounded border"><div class="small text-muted">Accepted</div><div class="fs-4 fw-bold text-success">{{ rfq_stats.accepted }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="p-3 bg-light rounded border"><div class="small text-muted">Declined</div><div class="fs-4 fw-bold text-danger">{{ rfq_stats.declined }}</div></div></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-6">
+      <h6 class="fw-bold text-navy mb-2">Products by Category</h6>
+      <table class="table table-sm table-bordered small mb-0">
+        <thead class="table-light">
+          <tr><th>Category</th><th class="text-end">Total</th><th class="text-end">Approved</th></tr>
+        </thead>
+        <tbody>
+          {% for cat in category_breakdown %}
+            <tr><td>{{ cat.name }}</td><td class="text-end">{{ cat.total_products }}</td><td class="text-end">{{ cat.approved_products }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="col-md-6">
+      <h6 class="fw-bold text-navy mb-2">Most Active Suppliers</h6>
+      <table class="table table-sm table-bordered small mb-0">
+        <thead class="table-light">
+          <tr><th>Supplier</th><th class="text-end">Products</th><th class="text-end">Quotes Issued</th></tr>
+        </thead>
+        <tbody>
+          {% for sup in top_suppliers %}
+            <tr><td>{{ sup.business_name }}</td><td class="text-end">{{ sup.total_products }}</td><td class="text-end">{{ sup.total_quotes }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,253 @@
+{% extends 'base.html' %}
+
+{% block title %}Digital Procurement Ecosystem — From Tender to Delivery. All in One.{% endblock %}
+
+{% block full_width_top %}
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <span class="badge hero-badge px-3 py-2 rounded-pill mb-3">
+          <i class="bi bi-shield-check me-1"></i> B2B Product Discovery, Price Comparison &amp; Quotations
+        </span>
+        <h1 class="display-5 fw-bold mb-3">Digital Procurement Ecosystem</h1>
+        <p class="lead mb-4 text-white-50">
+          <strong class="text-white">From Tender to Delivery. All in One.</strong><br>
+          Search products and services from verified producers and suppliers, compare transparent prices &amp; technical specifications, and request official quotations in minutes.
+        </p>
+
+        <form action="{% url 'products:list' %}" method="get" class="hero-search-card">
+          <div class="row g-2 align-items-center">
+            <div class="col-md-7">
+              <div class="input-group">
+                <span class="input-group-text bg-transparent border-0 text-muted"><i class="bi bi-search"></i></span>
+                <input type="text" name="q" class="form-control border-0 shadow-none" placeholder="Search products, brands, models, or suppliers (e.g. Cement, Laptop)...">
+              </div>
+            </div>
+            <div class="col-md-3">
+              <select name="category" class="form-select border-0 bg-light">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                  <option value="{{ cat.slug }}">{{ cat.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-2 d-grid">
+              <button type="submit" class="btn btn-success fw-semibold">Search</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="d-flex flex-wrap gap-3 mt-4 small text-white-50">
+          <span><strong class="text-white">{{ stats.products_count }}</strong> Approved Listings</span>
+          <span>&bull;</span>
+          <span><strong class="text-white">{{ stats.suppliers_count }}</strong> Registered Suppliers</span>
+          <span>&bull;</span>
+          <span><strong class="text-white">{{ stats.categories_count }}</strong> Active Categories</span>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="dpe-card p-4 text-dark">
+          <h5 class="fw-bold text-navy mb-2">Join the Marketplace</h5>
+          <p class="small text-muted mb-3">Choose your account type to get started right away.</p>
+          <div class="d-grid gap-2">
+            <a href="{% url 'accounts:register_bidder' %}" class="btn btn-navy">
+              <i class="bi bi-search me-2"></i>Register as Bidder / Tenderer
+            </a>
+            <a href="{% url 'accounts:register_supplier' %}" class="btn btn-success">
+              <i class="bi bi-building-add me-2"></i>Register as Producer / Supplier
+            </a>
+            <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary btn-sm mt-1">
+              Already have an account? Sign In
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<!-- Browse Categories -->
+<section class="mb-5">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h3 class="fw-bold text-navy mb-0">Browse Product Categories</h3>
+      <p class="text-muted small mb-0">Explore products and services organized by procurement sector.</p>
+    </div>
+    <a href="{% url 'products:categories' %}" class="btn btn-outline-navy btn-sm">All Categories</a>
+  </div>
+  {% if categories %}
+    <div class="row g-3">
+      {% for cat in categories %}
+        <div class="col-6 col-md-4 col-lg-3">
+          <a href="{% url 'products:list' %}?category={{ cat.slug }}" class="dpe-card dpe-card-hover p-3 text-decoration-none d-flex align-items-center gap-3 h-100">
+            <div class="stat-card-icon bg-green-soft flex-shrink-0">
+              <i class="bi {{ cat.icon_class|default:'bi-box-seam' }}"></i>
+            </div>
+            <div>
+              <div class="fw-semibold text-navy small">{{ cat.name }}</div>
+              <small class="text-muted">{{ cat.product_count }} item{{ cat.product_count|pluralize }}</small>
+            </div>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="dpe-card p-4 text-center text-muted">Categories will appear here once configured by an administrator.</div>
+  {% endif %}
+</section>
+
+<!-- Featured Products -->
+<section class="mb-5">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h3 class="fw-bold text-navy mb-0">Featured Products &amp; Services</h3>
+      <p class="text-muted small mb-0">Highlighted marketplace offerings ready for quotation requests.</p>
+    </div>
+    <a href="{% url 'products:list' %}" class="btn btn-outline-navy btn-sm">Explore All Products</a>
+  </div>
+  {% if featured_products %}
+    <div class="row g-3">
+      {% for product in featured_products %}
+        <div class="col-sm-6 col-lg-3">
+          {% include 'includes/product_card.html' with product=product %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="dpe-card p-4 text-center text-muted">
+      <i class="bi bi-box-seam fs-2 d-block mb-2"></i>
+      No approved products are listed yet. Suppliers can add products from their dashboard.
+    </div>
+  {% endif %}
+</section>
+
+<!-- Recently Added Products -->
+{% if recent_products %}
+<section class="mb-5">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h3 class="fw-bold text-navy mb-0">Recently Added Products</h3>
+      <p class="text-muted small mb-0">Latest supplier listings and updated market prices.</p>
+    </div>
+    <a href="{% url 'products:list' %}?sort=newest" class="btn btn-outline-navy btn-sm">View Latest</a>
+  </div>
+  <div class="row g-3">
+    {% for product in recent_products %}
+      <div class="col-sm-6 col-lg-3">
+        {% include 'includes/product_card.html' with product=product %}
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- Featured Suppliers -->
+<section class="mb-5">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h3 class="fw-bold text-navy mb-0">Featured Suppliers</h3>
+      <p class="text-muted small mb-0">Trusted producers, distributors, wholesalers, and service providers.</p>
+    </div>
+    <a href="{% url 'suppliers:list' %}" class="btn btn-outline-navy btn-sm">Supplier Directory</a>
+  </div>
+  {% if featured_suppliers %}
+    <div class="row g-3">
+      {% for supplier in featured_suppliers %}
+        <div class="col-md-6 col-lg-4">
+          <div class="dpe-card dpe-card-hover p-3 h-100 d-flex flex-column">
+            <div class="d-flex align-items-center gap-3 mb-2">
+              {% if supplier.logo %}
+                <img src="{{ supplier.logo.url }}" alt="{{ supplier.business_name }}" class="supplier-logo-thumb">
+              {% else %}
+                <div class="supplier-logo-thumb d-flex align-items-center justify-content-center bg-light text-navy fw-bold">
+                  {{ supplier.business_name|slice:":2"|upper }}
+                </div>
+              {% endif %}
+              <div>
+                <h6 class="fw-bold text-navy mb-0">
+                  {{ supplier.business_name }}
+                  {% if supplier.is_verified %}
+                    <i class="bi bi-patch-check-fill text-success ms-1" title="Verified Supplier"></i>
+                  {% endif %}
+                </h6>
+                <small class="text-muted"><i class="bi bi-geo-alt me-1"></i>{{ supplier.location }}</small>
+              </div>
+            </div>
+            <p class="small text-secondary flex-grow-1 mb-3">{{ supplier.description|truncatewords:18 }}</p>
+            <div class="d-flex justify-content-between align-items-center border-top pt-2">
+              <small class="text-muted">{{ supplier.product_count }} active product{{ supplier.product_count|pluralize }}</small>
+              <a href="{{ supplier.get_absolute_url }}" class="btn btn-outline-navy btn-sm">View Profile</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="dpe-card p-4 text-center text-muted">No suppliers registered yet.</div>
+  {% endif %}
+</section>
+
+<!-- How the Platform Works -->
+<section class="mb-5">
+  <div class="dpe-card p-4 p-lg-5">
+    <div class="text-center mb-4">
+      <h3 class="fw-bold text-navy">How Digital Procurement Works</h3>
+      <p class="text-muted mb-0">Simple, transparent workflow from product search to official quotation selection.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-3">
+        <div class="text-center">
+          <div class="stat-card-icon bg-green-soft mx-auto mb-3"><i class="bi bi-building"></i></div>
+          <h6 class="fw-bold text-navy">1. Suppliers List Products</h6>
+          <p class="small text-muted mb-0">Producers and suppliers publish prices, stock levels, images, and technical specifications.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="text-center">
+          <div class="stat-card-icon bg-green-soft mx-auto mb-3"><i class="bi bi-columns-gap"></i></div>
+          <h6 class="fw-bold text-navy">2. Bidders Search &amp; Compare</h6>
+          <p class="small text-muted mb-0">Bidders search items, inspect specifications, and compare supplier prices side by side.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="text-center">
+          <div class="stat-card-icon bg-green-soft mx-auto mb-3"><i class="bi bi-send-check"></i></div>
+          <h6 class="fw-bold text-navy">3. Request Quotations</h6>
+          <p class="small text-muted mb-0">Send structured RFQs to one or multiple suppliers with quantities and delivery dates.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="text-center">
+          <div class="stat-card-icon bg-green-soft mx-auto mb-3"><i class="bi bi-file-earmark-pdf"></i></div>
+          <h6 class="fw-bold text-navy">4. Compare &amp; Download</h6>
+          <p class="small text-muted mb-0">Evaluate submitted quotations, download PDF documents, and accept the best offer.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Registration Call to Action -->
+{% if not user.is_authenticated %}
+<section>
+  <div class="rounded-4 p-4 p-lg-5 bg-navy text-white">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <h3 class="fw-bold mb-2">Ready to Streamline Your Procurement?</h3>
+        <p class="mb-0 text-white-50">
+          Create a free Bidder account to compare prices and request quotations, or register as a Supplier to showcase your catalogue to active buyers.
+        </p>
+      </div>
+      <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
+        <a href="{% url 'accounts:register_bidder' %}" class="btn btn-light fw-semibold">Bidder Sign Up</a>
+        <a href="{% url 'accounts:register_supplier' %}" class="btn btn-success fw-semibold">Supplier Sign Up</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

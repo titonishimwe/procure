@@ -1,0 +1,78 @@
+{% extends 'dashboard/dashboard_base.html' %}
+
+{% block title %}{% if is_edit %}Edit Product{% else %}Add Product{% endif %} — Supplier Portal{% endblock %}
+
+{% block dashboard_content %}
+<div class="dpe-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h4 class="fw-bold text-navy mb-0">{% if is_edit %}Edit Product: {{ product.name }}{% else %}Add New Product or Service{% endif %}</h4>
+      <small class="text-muted">Provide accurate pricing, stock, and technical specifications for bidders.</small>
+    </div>
+    <a href="{% url 'products:supplier_list' %}" class="btn btn-outline-secondary btn-sm">Back to Products</a>
+  </div>
+
+  {% if is_edit and product.moderation_notes %}
+    <div class="alert alert-warning small">
+      <strong>Administrator Note:</strong> {{ product.moderation_notes }}
+    </div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" class="js-loading-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <div class="row g-3">
+      {% for field in form %}
+        {% if field.name == 'is_active' %}
+          <div class="col-12">
+            <div class="form-check">
+              {{ field }}
+              <label for="{{ field.id_for_label }}" class="form-check-label fw-semibold small">{{ field.label }}</label>
+            </div>
+          </div>
+        {% else %}
+          <div class="{% if field.name in 'description,specifications,additional_images' %}col-12{% else %}col-md-6{% endif %}">
+            <label for="{{ field.id_for_label }}" class="form-label fw-semibold small">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+              <div class="form-text">{{ field.help_text }}</div>
+            {% endif %}
+            {% for error in field.errors %}
+              <div class="text-danger small mt-1">{{ error }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    {% if is_edit and gallery_images %}
+      <div class="mt-4">
+        <label class="form-label fw-semibold small">Existing Gallery Images (check to remove)</label>
+        <div class="row g-2">
+          {% for img in gallery_images %}
+            <div class="col-4 col-md-2 text-center">
+              <div class="border rounded p-1">
+                <img src="{{ img.image.url }}" alt="Gallery" class="img-fluid rounded mb-1" style="height:70px;object-fit:cover;">
+                <div class="form-check d-flex justify-content-center">
+                  <input class="form-check-input" type="checkbox" name="delete_gallery_images" value="{{ img.id }}" id="delImg{{ img.id }}">
+                  <label class="form-check-label small ms-1" for="delImg{{ img.id }}">Remove</label>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="mt-4 d-flex gap-2">
+      <button type="submit" class="btn btn-success px-4">
+        {% if is_edit %}Save Product Changes{% else %}Submit Product for Approval{% endif %}
+      </button>
+      <a href="{% url 'products:supplier_list' %}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

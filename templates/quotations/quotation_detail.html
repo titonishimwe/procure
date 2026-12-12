@@ -1,0 +1,172 @@
+{% extends 'dashboard/dashboard_base.html' %}
+
+{% block title %}Quotation {{ quotation.reference_number }} — Digital Procurement Ecosystem{% endblock %}
+
+{% block dashboard_content %}
+<div class="dpe-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4 pb-3 border-bottom">
+    <div>
+      <span class="badge bg-navy mb-1">Official Quotation</span>
+      <h4 class="fw-bold text-navy mb-1">{{ quotation.reference_number }}</h4>
+      <div class="small text-muted">
+        RFQ Ref: <a href="{{ quotation.rfq.get_absolute_url }}">{{ quotation.rfq.reference_number }}</a>
+        &bull; Issued {{ quotation.issued_at|date:"M d, Y" }}
+        &bull; Valid Until {{ quotation.valid_until|date:"M d, Y"|default:"N/A" }}
+      </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 no-print">
+      <a href="{% url 'quotations:quotation_pdf' quotation.reference_number %}" class="btn btn-success btn-sm">
+        <i class="bi bi-file-earmark-pdf me-1"></i>Download PDF
+      </a>
+      <a href="{% url 'quotations:quotation_print' quotation.reference_number %}" target="_blank" class="btn btn-outline-navy btn-sm">
+        <i class="bi bi-printer me-1"></i>Print View
+      </a>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4 small">
+    <div class="col-md-6">
+      <div class="p-3 bg-light rounded border h-100">
+        <h6 class="fw-bold text-navy mb-2">From Supplier</h6>
+        <div class="fw-semibold">{{ quotation.supplier.business_name }}</div>
+        <div>Contact: {{ quotation.supplier.contact_person }}</div>
+        <div>Email: {{ quotation.supplier.email }} &bull; {{ quotation.supplier.phone_number }}</div>
+        <div>Location: {{ quotation.supplier.location }} ({{ quotation.supplier.address }})</div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="p-3 bg-light rounded border h-100">
+        <h6 class="fw-bold text-navy mb-2">Prepared For Bidder</h6>
+        <div class="fw-semibold">{{ quotation.bidder.full_name }}</div>
+        {% if quotation.bidder.bidder_profile.organization_name %}
+          <div>Organization: {{ quotation.bidder.bidder_profile.organization_name }}</div>
+        {% endif %}
+        <div>Email: {{ quotation.bidder.email }}</div>
+        <div>Delivery To: {{ quotation.rfq.delivery_location }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-responsive mb-4">
+    <table class="table table-bordered align-middle small mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Product / Service</th>
+          <th>Unit</th>
+          <th class="text-end">Qty</th>
+          <th class="text-end">Unit Price ({{ quotation.currency }})</th>
+          <th class="text-end">Line Total ({{ quotation.currency }})</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in quotation.items.all %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>
+              <div class="fw-semibold text-navy">{{ item.product_name }}</div>
+              {% if item.notes %}<div class="text-muted">{{ item.notes }}</div>{% endif %}
+            </td>
+            <td>{{ item.unit_of_measurement }}</td>
+            <td class="text-end">{{ item.quantity }}</td>
+            <td class="text-end">{{ item.unit_price|floatformat:2 }}</td>
+            <td class="text-end fw-bold">{{ item.line_total|floatformat:2 }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-md-7 small">
+      <div class="p-3 bg-light rounded border h-100">
+        <div class="mb-2"><strong>Status:</strong> <span class="badge bg-navy">{{ quotation.get_status_display }}</span></div>
+        <div class="mb-2"><strong>Delivery Estimate:</strong> {{ quotation.delivery_estimate }}</div>
+        <div class="mb-2"><strong>Validity Period:</strong> {{ quotation.validity_days }} days</div>
+        <div class="mb-2"><strong>Terms &amp; Conditions:</strong><br>{{ quotation.terms_and_conditions|default:"Standard terms apply."|linebreaksbr }}</div>
+        {% if quotation.attachment %}
+          <div>
+            <strong>Attached Document:</strong>
+            <a href="{{ quotation.attachment.url }}" target="_blank" class="ms-1">Download Attachment</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-md-5">
+      <table class="table table-bordered table-sm mb-0">
+        <tr>
+          <th class="bg-light">Subtotal</th>
+          <td class="text-end">{{ quotation.currency }} {{ quotation.subtotal|floatformat:2 }}</td>
+        </tr>
+        <tr>
+          <th class="bg-light">Delivery Cost</th>
+          <td class="text-end">{{ quotation.currency }} {{ quotation.delivery_cost|floatformat:2 }}</td>
+        </tr>
+        <tr>
+          <th class="bg-light">Applicable Taxes</th>
+          <td class="text-end">{{ quotation.currency }} {{ quotation.tax_amount|floatformat:2 }}</td>
+        </tr>
+        <tr class="table-dark">
+          <th>Total Amount</th>
+          <td class="text-end fw-bold">{{ quotation.currency }} {{ quotation.total_amount|floatformat:2 }}</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  {% if is_bidder_owner and quotation.status == 'QUOTED' %}
+    <div class="d-flex flex-wrap gap-2 no-print border-top pt-3">
+      <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#acceptQuotationModal">
+        <i class="bi bi-check2-circle me-1"></i>Accept Offer
+      </button>
+      <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#declineQuotationModal">
+        <i class="bi bi-x-circle me-1"></i>Decline Offer
+      </button>
+    </div>
+
+    <!-- Accept Confirmation Modal -->
+    <div class="modal fade" id="acceptQuotationModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h6 class="modal-title fw-bold">Accept Quotation</h6>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body small">
+            Confirm accepting quotation <strong>{{ quotation.reference_number }}</strong> from <strong>{{ quotation.supplier.business_name }}</strong> for <strong>{{ quotation.currency }} {{ quotation.total_amount|floatformat:2 }}</strong>?
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <form method="post" action="{% url 'quotations:quotation_accept' quotation.reference_number %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-success">Confirm Acceptance</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Decline Confirmation Modal -->
+    <div class="modal fade" id="declineQuotationModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h6 class="modal-title fw-bold">Decline Quotation</h6>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body small">
+            Are you sure you want to decline quotation <strong>{{ quotation.reference_number }}</strong>?
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <form method="post" action="{% url 'quotations:quotation_decline' quotation.reference_number %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-danger">Confirm Decline</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

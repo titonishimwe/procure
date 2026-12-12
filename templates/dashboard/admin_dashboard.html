@@ -1,0 +1,126 @@
+{% extends 'dashboard/dashboard_base.html' %}
+
+{% block title %}Admin Dashboard — Digital Procurement Ecosystem{% endblock %}
+
+{% block dashboard_content %}
+<div class="dpe-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <h4 class="fw-bold text-navy mb-1">Platform Administration Dashboard</h4>
+      <p class="text-muted small mb-0">Monitor platform growth, verify suppliers, and moderate product listings.</p>
+    </div>
+    <a href="{% url 'admin:index' %}" class="btn btn-outline-navy btn-sm">
+      <i class="bi bi-shield-lock me-1"></i>Django Admin
+    </a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="dpe-card p-3 h-100">
+      <div class="small text-muted">Total Users</div>
+      <div class="fs-3 fw-bold text-navy">{{ metrics.total_users }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="dpe-card p-3 h-100">
+      <div class="small text-muted">Total Bidders</div>
+      <div class="fs-3 fw-bold text-navy">{{ metrics.total_bidders }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="dpe-card p-3 h-100">
+      <div class="small text-muted">Total Suppliers</div>
+      <div class="fs-3 fw-bold text-navy">{{ metrics.total_suppliers }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="dpe-card p-3 h-100">
+      <div class="small text-muted">Total Products</div>
+      <div class="fs-3 fw-bold text-navy">{{ metrics.total_products }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="dpe-card p-3 h-100">
+      <div class="small text-muted">Pending Product Approvals</div>
+      <div class="fs-3 fw-bold text-warning">{{ metrics.pending_products }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="dpe-card p-3 h-100">
+      <div class="small text-muted">Pending Supplier Verifications</div>
+      <div class="fs-3 fw-bold text-warning">{{ metrics.pending_suppliers }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="dpe-card p-3 h-100">
+      <div class="small text-muted">Total RFQs</div>
+      <div class="fs-3 fw-bold text-primary">{{ metrics.total_rfqs }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="dpe-card p-3 h-100">
+      <div class="small text-muted">Total Quotations</div>
+      <div class="fs-3 fw-bold text-success">{{ metrics.total_quotations }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="dpe-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold text-navy mb-0">Pending Product Approvals</h6>
+        <a href="{% url 'dashboard:admin_products' %}?status=PENDING" class="small text-decoration-none">Manage All</a>
+      </div>
+      {% if pending_products %}
+        <div class="list-group list-group-flush small">
+          {% for prod in pending_products %}
+            <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-semibold text-navy">{{ prod.name }}</div>
+                <div class="text-muted">{{ prod.supplier.business_name }} &bull; {{ prod.currency }} {{ prod.price|floatformat:2 }}</div>
+              </div>
+              <form method="post" action="{% url 'dashboard:admin_product_moderate' prod.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="approve">
+                <button type="submit" class="btn btn-success btn-sm">Approve</button>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted small mb-0">No products waiting for approval.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="dpe-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold text-navy mb-0">Pending Supplier Verifications</h6>
+        <a href="{% url 'dashboard:admin_suppliers' %}?status=PENDING" class="small text-decoration-none">Manage All</a>
+      </div>
+      {% if pending_suppliers %}
+        <div class="list-group list-group-flush small">
+          {% for sup in pending_suppliers %}
+            <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-semibold text-navy">{{ sup.business_name }}</div>
+                <div class="text-muted">{{ sup.location }} &bull; {{ sup.email }}</div>
+              </div>
+              <form method="post" action="{% url 'dashboard:admin_supplier_action' sup.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="verify">
+                <button type="submit" class="btn btn-success btn-sm">Verify</button>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted small mb-0">No suppliers awaiting verification.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

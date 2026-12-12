@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} — Digital Procurement Ecosystem{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'products:list' %}">Products</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'products:list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+  </ol>
+</nav>
+
+{% if not product.is_publicly_visible %}
+  <div class="alert alert-warning">
+    <i class="bi bi-eye-slash me-2"></i>
+    <strong>Preview Mode:</strong> This product is not currently visible in public search (Approval: {{ product.get_approval_status_display }}, Active: {{ product.is_active|yesno:"Yes,No" }}).
+  </div>
+{% endif %}
+
+<div class="row g-4 mb-5">
+  <!-- Product Images -->
+  <div class="col-lg-5">
+    <div class="dpe-card p-3">
+      <div class="bg-light rounded d-flex align-items-center justify-content-center overflow-hidden mb-3" style="height:340px;">
+        {% if product.image %}
+          <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid h-100 w-100" style="object-fit:contain;">
+        {% else %}
+          <div class="text-center text-muted">
+            <i class="bi bi-box-seam display-3 d-block mb-2"></i>
+            <span>No product image uploaded</span>
+          </div>
+        {% endif %}
+      </div>
+      {% if gallery_images %}
+        <div class="row g-2">
+          {% for img in gallery_images %}
+            <div class="col-3">
+              <a href="{{ img.image.url }}" target="_blank" class="d-block border rounded overflow-hidden" style="height:68px;">
+                <img src="{{ img.image.url }}" alt="{{ img.caption|default:product.name }}" class="w-100 h-100" style="object-fit:cover;">
+              </a>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Product Details -->
+  <div class="col-lg-7">
+    <div class="dpe-card p-4 h-100 d-flex flex-column">
+      <div class="d-flex flex-wrap gap-2 mb-2">
+        <span class="badge bg-light text-navy border">{{ product.category.name }}</span>
+        <span class="badge {% if product.availability_status == 'IN_STOCK' %}bg-success{% elif product.availability_status == 'LOW_STOCK' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+          {{ product.get_availability_status_display }}
+        </span>
+      </div>
+
+      <h2 class="fw-bold text-navy mb-2">{{ product.name }}</h2>
+
+      <div class="p-3 bg-light rounded border mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <div class="small text-muted">Listed Unit Price</div>
+          <div class="fs-3 fw-bold text-navy">{{ product.currency }} {{ product.price|floatformat:2 }} <span class="fs-6 fw-normal text-muted">/ {{ product.unit_of_measurement }}</span></div>
+        </div>
+        <div class="text-md-end small text-muted">
+          <div>Available Stock: <strong>{{ product.stock_quantity }} {{ product.unit_of_measurement }}(s)</strong></div>
+          <div>Last Price Update: <strong>{{ product.price_updated_at|date:"M d, Y" }}</strong></div>
+        </div>
+      </div>
+
+      <p class="text-secondary">{{ product.description }}</p>
+
+      <div class="row g-2 small mb-3">
+        <div class="col-sm-4"><strong>Brand:</strong> {{ product.brand|default:"N/A" }}</div>
+        <div class="col-sm-4"><strong>Manufacturer:</strong> {{ product.manufacturer|default:"N/A" }}</div>
+        <div class="col-sm-4"><strong>Model / Ref:</strong> {{ product.model_number|default:"N/A" }}</div>
+      </div>
+
+      <!-- Supplier Box -->
+      <div class="p-3 border rounded mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div>
+            <div class="small text-muted">Supplied By</div>
+            <h6 class="fw-bold text-navy mb-0">
+              <a href="{{ product.supplier.get_absolute_url }}" class="text-decoration-none text-navy">{{ product.supplier.business_name }}</a>
+              {% if product.supplier.is_verified %}
+                <span class="badge bg-green-soft ms-1"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>
+              {% endif %}
+            </h6>
+            <small class="text-muted"><i class="bi bi-geo-alt me-1"></i>{{ product.supplier.location }} &bull; Added {{ product.created_at|date:"M d, Y" }}</small>
+          </div>
+          <a href="{{ product.supplier.get_absolute_url }}" class="btn btn-outline-navy btn-sm">Supplier Profile</a>
+        </div>
+      </div>
+
+      <div class="mt-auto d-flex flex-wrap gap-2">
+        {% if not user.is_authenticated or user.is_bidder %}
+          <a href="{% url 'quotations:quote_basket_add' product.id %}" class="btn {% if product.id in quote_basket_ids %}btn-success{% else %}btn-outline-success{% endif %} px-3 js-quote-add">
+            {% if product.id in quote_basket_ids %}
+              <i class="bi bi-check2-circle me-1"></i>In Quote Basket
+            {% else %}
+              <i class="bi bi-plus-circle me-1"></i>Add to Quote
+            {% endif %}
+          </a>
+          <a href="{% url 'quotations:rfq_create' %}?product={{ product.id }}" class="btn btn-success px-4">
+            <i class="bi bi-send me-2"></i>Request Quotation
+          </a>
+        {% endif %}
+        <a href="{% url 'products:compare_add' product.id %}" class="btn btn-outline-navy js-compare-add">
+          <i class="bi bi-columns-gap me-2"></i>Add to Compare
+        </a>
+        {% if is_owner %}
+          <a href="{% url 'products:supplier_edit' product.pk %}" class="btn btn-outline-secondary">
+            <i class="bi bi-pencil me-1"></i>Edit Product
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Technical Specifications -->
+<div class="dpe-card p-4 mb-5">
+  <h4 class="fw-bold text-navy mb-3">Technical Specifications</h4>
+  {% if parsed_specs %}
+    <div class="table-responsive">
+      <table class="table table-bordered table-sm mb-0">
+        <tbody>
+          {% for key, val in parsed_specs %}
+            <tr>
+              <th class="bg-light w-25 text-navy">{{ key }}</th>
+              <td>{{ val }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted mb-0">No detailed technical specifications listed.</p>
+  {% endif %}
+</div>
+
+<!-- Comparable Products -->
+{% if comparable_products %}
+<section>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold text-navy mb-0">Other Offerings in {{ product.category.name }}</h4>
+    <a href="{% url 'products:list' %}?category={{ product.category.slug }}" class="btn btn-outline-navy btn-sm">See All</a>
+  </div>
+  <div class="row g-3">
+    {% for item in comparable_products %}
+      <div class="col-sm-6 col-lg-3">
+        {% include 'includes/product_card.html' with product=item %}
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,227 @@
+/* Digital Procurement Ecosystem - Corporate B2B Theme */
+
+:root {
+  --dpe-navy: #0f2942;
+  --dpe-navy-dark: #091b2d;
+  --dpe-navy-light: #1a3d5c;
+  --dpe-green: #198754;
+  --dpe-green-light: #e8f5ee;
+  --dpe-bg: #f5f7fa;
+  --dpe-border: #e2e8f0;
+  --dpe-text: #1e293b;
+  --dpe-muted: #64748b;
+}
+
+body {
+  background-color: var(--dpe-bg);
+  color: var(--dpe-text);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+/* Navbar & Branding */
+.navbar-dpe {
+  background-color: var(--dpe-navy);
+  box-shadow: 0 2px 10px rgba(15, 41, 66, 0.14);
+}
+
+.navbar-dpe .navbar-brand {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.navbar-dpe .nav-link {
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.navbar-dpe .nav-link:hover,
+.navbar-dpe .nav-link.active {
+  color: #ffffff;
+}
+
+/* Buttons */
+.btn-navy {
+  background-color: var(--dpe-navy);
+  border-color: var(--dpe-navy);
+  color: #ffffff;
+}
+
+.btn-navy:hover,
+.btn-navy:focus {
+  background-color: var(--dpe-navy-dark);
+  border-color: var(--dpe-navy-dark);
+  color: #ffffff;
+}
+
+.btn-outline-navy {
+  color: var(--dpe-navy);
+  border-color: var(--dpe-navy);
+}
+
+.btn-outline-navy:hover {
+  background-color: var(--dpe-navy);
+  color: #ffffff;
+}
+
+.text-navy {
+  color: var(--dpe-navy) !important;
+}
+
+.bg-navy {
+  background-color: var(--dpe-navy) !important;
+}
+
+.bg-green-soft {
+  background-color: var(--dpe-green-light) !important;
+  color: var(--dpe-green) !important;
+}
+
+/* Hero Section */
+.hero-section {
+  background: linear-gradient(135deg, var(--dpe-navy-dark) 0%, var(--dpe-navy) 60%, var(--dpe-navy-light) 100%);
+  color: #ffffff;
+  padding: 4rem 0 3.5rem;
+}
+
+.hero-badge {
+  background-color: rgba(25, 135, 84, 0.22);
+  border: 1px solid rgba(25, 135, 84, 0.45);
+  color: #a3e4c3;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.hero-search-card {
+  background: #ffffff;
+  border-radius: 0.75rem;
+  padding: 0.65rem;
+  box-shadow: 0 12px 32px rgba(9, 27, 45, 0.28);
+}
+
+/* Cards & Product Tiles */
+.dpe-card {
+  background: #ffffff;
+  border: 1px solid var(--dpe-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.dpe-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(15, 41, 66, 0.09);
+}
+
+.product-card-img-wrap {
+  height: 190px;
+  background-color: #f8fafc;
+  border-bottom: 1px solid var(--dpe-border);
+  border-top-left-radius: 0.75rem;
+  border-top-right-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.product-card-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.supplier-logo-thumb {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  border: 1px solid var(--dpe-border);
+  background: #ffffff;
+}
+
+/* Comparison Highlight */
+.compare-lowest-col {
+  background-color: #f0fdf4 !important;
+  border: 2px solid var(--dpe-green) !important;
+}
+
+/* Dashboard Sidebar */
+.dashboard-sidebar {
+  background-color: #ffffff;
+  border: 1px solid var(--dpe-border);
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+
+.dashboard-sidebar .nav-link {
+  color: var(--dpe-text);
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.85rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.2rem;
+}
+
+.dashboard-sidebar .nav-link:hover {
+  background-color: #f1f5f9;
+  color: var(--dpe-navy);
+}
+
+.dashboard-sidebar .nav-link.active {
+  background-color: var(--dpe-navy);
+  color: #ffffff;
+}
+
+.stat-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+/* Footer */
+.dpe-footer {
+  background-color: var(--dpe-navy-dark);
+  color: rgba(255, 255, 255, 0.8);
+  margin-top: 3rem;
+}
+
+.dpe-footer a {
+  color: rgba(255, 255, 255, 0.78);
+  text-decoration: none;
+}
+
+.dpe-footer a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+/* Print utilities */
+@media print {
+  .no-print,
+  nav,
+  footer,
+  .dashboard-sidebar {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  .dpe-card {
+    box-shadow: none !important;
+    border-color: #cbd5e1 !important;
+  }
+}

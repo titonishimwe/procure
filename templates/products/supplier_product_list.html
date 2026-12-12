@@ -1,0 +1,123 @@
+{% extends 'dashboard/dashboard_base.html' %}
+
+{% block title %}My Products — Supplier Portal{% endblock %}
+
+{% block dashboard_content %}
+<div class="dpe-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h4 class="fw-bold text-navy mb-0">My Products &amp; Services</h4>
+      <small class="text-muted">Manage listings, pricing, stock availability, and moderation status.</small>
+    </div>
+    <a href="{% url 'products:supplier_create' %}" class="btn btn-success btn-sm">
+      <i class="bi bi-plus-circle me-1"></i>Add Product
+    </a>
+  </div>
+
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-md-6">
+      <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Search by product name, brand, or model...">
+    </div>
+    <div class="col-md-4">
+      <select name="status" class="form-select form-select-sm">
+        <option value="">All Approval Statuses</option>
+        {% for code, label in approval_choices %}
+          <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-grid">
+      <button type="submit" class="btn btn-navy btn-sm">Filter</button>
+    </div>
+  </form>
+
+  {% if page_obj.object_list %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Approval</th>
+            <th>Visibility</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for product in page_obj %}
+            <tr>
+              <td>
+                <a href="{{ product.get_absolute_url }}" class="fw-semibold text-navy text-decoration-none">{{ product.name }}</a>
+                <div class="small text-muted">{{ product.model_number|default:"-" }}</div>
+              </td>
+              <td class="small">{{ product.category.name }}</td>
+              <td class="fw-semibold small">{{ product.currency }} {{ product.price|floatformat:2 }}</td>
+              <td class="small">{{ product.stock_quantity }} {{ product.unit_of_measurement }}</td>
+              <td>
+                {% if product.approval_status == 'APPROVED' %}
+                  <span class="badge bg-success">Approved</span>
+                {% elif product.approval_status == 'PENDING' %}
+                  <span class="badge bg-warning text-dark">Pending</span>
+                {% else %}
+                  <span class="badge bg-danger">Rejected</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if product.is_active %}
+                  <span class="badge bg-green-soft">Active</span>
+                {% else %}
+                  <span class="badge bg-secondary">Inactive</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <div class="btn-group btn-group-sm">
+                  <a href="{% url 'products:supplier_edit' product.pk %}" class="btn btn-outline-navy" title="Edit"><i class="bi bi-pencil"></i></a>
+                  <form method="post" action="{% url 'products:supplier_toggle' product.pk %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-secondary" title="Toggle Active">
+                      <i class="bi bi-power"></i>
+                    </button>
+                  </form>
+                  <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ product.pk }}" title="Delete">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+
+                <!-- Confirmation Modal -->
+                <div class="modal fade text-start" id="deleteModal{{ product.pk }}" tabindex="-1" aria-hidden="true">
+                  <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                      <div class="modal-header">
+                        <h6 class="modal-title fw-bold">Delete Product</h6>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                      </div>
+                      <div class="modal-body small">
+                        Are you sure you want to delete <strong>{{ product.name }}</strong>?
+                      </div>
+                      <div class="modal-footer">
+                        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <form method="post" action="{% url 'products:supplier_delete' product.pk %}">
+                          {% csrf_token %}
+                          <button type="submit" class="btn btn-sm btn-danger">Confirm Delete</button>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include 'includes/pagination.html' %}
+  {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-box-seam fs-1 d-block mb-2"></i>
+      You have not added any products yet.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

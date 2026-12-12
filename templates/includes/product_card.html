@@ -1,0 +1,73 @@
+<div class="dpe-card dpe-card-hover h-100 d-flex flex-column">
+  <a href="{{ product.get_absolute_url }}" class="product-card-img-wrap text-decoration-none">
+    {% if product.image %}
+      <img src="{{ product.image.url }}" alt="{{ product.name }}">
+    {% else %}
+      <div class="text-center text-muted p-3">
+        <i class="bi bi-box-seam fs-1 d-block mb-1"></i>
+        <small>{{ product.category.name }}</small>
+      </div>
+    {% endif %}
+  </a>
+  <div class="p-3 d-flex flex-column flex-grow-1">
+    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+      <span class="badge bg-light text-navy border">{{ product.category.name }}</span>
+      {% if product.availability_status == 'IN_STOCK' %}
+        <span class="badge bg-green-soft">In Stock</span>
+      {% elif product.availability_status == 'LOW_STOCK' %}
+        <span class="badge bg-warning text-dark">Low Stock</span>
+      {% elif product.availability_status == 'OUT_OF_STOCK' %}
+        <span class="badge bg-danger-subtle text-danger">Out of Stock</span>
+      {% else %}
+        <span class="badge bg-info-subtle text-info-emphasis">Made to Order</span>
+      {% endif %}
+    </div>
+
+    <h6 class="fw-bold mb-1">
+      <a href="{{ product.get_absolute_url }}" class="text-decoration-none text-navy">{{ product.name }}</a>
+    </h6>
+
+    <p class="small text-muted mb-2">
+      <i class="bi bi-building me-1"></i>
+      <a href="{{ product.supplier.get_absolute_url }}" class="text-decoration-none text-muted">
+        {{ product.supplier.business_name }}
+      </a>
+      {% if product.supplier.is_verified %}
+        <i class="bi bi-patch-check-fill text-success ms-1" title="Verified Supplier"></i>
+      {% endif %}
+    </p>
+
+    <p class="small text-secondary mb-3 flex-grow-1">
+      {{ product.description|truncatewords:16 }}
+    </p>
+
+    <div class="border-top pt-2 mt-auto">
+      <div class="d-flex justify-content-between align-items-baseline mb-2">
+        <span class="fw-bold fs-6 text-navy">{{ product.currency }} {{ product.price|floatformat:2 }}</span>
+        <small class="text-muted">per {{ product.unit_of_measurement }}</small>
+      </div>
+      <div class="d-grid gap-1">
+        <div class="d-flex gap-1">
+          <a href="{{ product.get_absolute_url }}" class="btn btn-outline-navy btn-sm flex-grow-1">View Details</a>
+          <a href="{% url 'products:compare_add' product.id %}" class="btn {% if product.id in compare_product_ids %}btn-success{% else %}btn-outline-secondary{% endif %} btn-sm js-compare-add" title="Compare Product">
+            <i class="bi bi-columns-gap"></i>
+          </a>
+        </div>
+        {% if not user.is_authenticated or user.is_bidder %}
+          <div class="d-flex gap-1">
+            <a href="{% url 'quotations:quote_basket_add' product.id %}" class="btn {% if product.id in quote_basket_ids %}btn-success{% else %}btn-outline-success{% endif %} btn-sm flex-grow-1 js-quote-add">
+              {% if product.id in quote_basket_ids %}
+                <i class="bi bi-check2-circle me-1"></i>In Quote
+              {% else %}
+                <i class="bi bi-plus-circle me-1"></i>Add to Quote
+              {% endif %}
+            </a>
+            <a href="{% url 'quotations:rfq_create' %}?product={{ product.id }}" class="btn btn-success btn-sm" title="Quick RFQ">
+              <i class="bi bi-send"></i>
+            </a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
